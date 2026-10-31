@@ -176,6 +176,25 @@ export default function useJobActions() {
         toast(`Cleared ${targets.length} score${targets.length === 1 ? "" : "s"} — run Score all to rescore`);
     }, [saveJobs, toast]);
 
+    // Puts back the latest score from history on unscored jobs — scores a feed
+    // repost wiped before it started keeping them. The restored entry leaves
+    // history so a later rescore doesn't log it twice.
+    const restoreScores = useCallback(async () => {
+        const latest = j => (j.history || []).filter(h => h.type === "score" && h.fit != null).sort((a, b) => b.t - a.t)[0];
+        const targets = jobsRef.current.filter(j => !j.archived && j.fit == null && latest(j));
+        if (!targets.length) { toast("No wiped scores found in history"); return; }
+        if (!window.confirm(`Restore the last score from history on ${targets.length} unscored job${targets.length === 1 ? "" : "s"}? No AI calls are made.`)) return;
+        await saveJobs(targets.map(j => {
+            const h = latest(j);
+            return {
+                ...j, fit: h.fit, why: h.why || "", feedback: h.feedback || null, scoredAt: h.scoredAt || null,
+                resumeId: h.resumeId || null, resumeFilename: h.resumeFilename || null,
+                history: j.history.filter(x => x !== h)
+            };
+        }));
+        toast(`Restored ${targets.length} score${targets.length === 1 ? "" : "s"} from history`);
+    }, [saveJobs, toast]);
+
     const archiveAll = useCallback(async (targets, message) => {
         if (!window.confirm(message)) return false;
         await saveJobs(targets.map(j => ({ ...j, archived: true })));
@@ -222,6 +241,6 @@ export default function useJobActions() {
     return {
         scoringId, scoreAll, scoreOne, draft, scoreWithNewResume,
         setStatus, toggleTrack, setArchived, restoreToNew, deleteArchived, deleteJob, calendar,
-        scoreAllUnscored, clearNewScores, removeLowScores, removeSeniorRoles, removeByTitleKeyword, archiveOldPostings
+        scoreAllUnscored, clearNewScores, restoreScores, removeLowScores, removeSeniorRoles, removeByTitleKeyword, archiveOldPostings
     };
 }

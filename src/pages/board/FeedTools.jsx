@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Archive, ArrowRight, ChevronRight, ChevronUp, Clock3, Plus, RotateCcw, Sparkles } from "lucide-react";
+import { Archive, ArrowRight, ChevronRight, ChevronUp, Clock3, History, Plus, RotateCcw, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 
 function ToolRow({ icon: Icon, children, onClick }) {
@@ -40,6 +40,7 @@ export default function FeedTools({ actions, lowScoreThreshold, onAdd }) {
                             : <><Sparkles size={16} /> Score all new jobs</>}
                     </button>
                     <ToolRow icon={RotateCcw} onClick={actions.clearNewScores}>Clear scores on New</ToolRow>
+                    <ToolRow icon={History} onClick={actions.restoreScores}>Restore scores from history</ToolRow>
                     <hr />
                     <p className="tools-label">CLEAN UP NEW</p>
                     <ToolRow icon={Archive} onClick={actions.removeLowScores}>Remove low scores (under {lowScoreThreshold})</ToolRow>

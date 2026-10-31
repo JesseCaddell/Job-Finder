@@ -1,6 +1,6 @@
 import { feedConfigured } from "./config.js";
 import { loadSettings, upsertJob } from "./data.js";
-import { DEFAULT_LOCATION_KEYWORDS, DEFAULT_LOW_SCORE_THRESHOLD, DEFAULT_TITLE_KEYWORDS } from "./defaults.js";
+import { DEFAULT_LOCATION_KEYWORDS, DEFAULT_TITLE_KEYWORDS } from "./defaults.js";
 import { newId } from "./format.js";
 import { isProtectedStatus } from "./stages.js";
 import { classifyTrack } from "./tracks.js";
@@ -33,16 +33,15 @@ async function fetchFeedGroup(group, filters) {
 }
 
 /* Pulls every source group, then merges the results into `jobs`: new postings
-   are added, and a repost (newer posted date) of an untouched job is revived.
-   Jobs already categorized past "new" are never reset. Writes through
+   are added, and a repost (newer posted date) of an untouched, non-archived job
+   is revived and tagged "repost". Jobs already categorized past "new", and
+   archived jobs, are never reset. Writes through
    upsertJob and returns { jobs: next list, added, revived, truncated, failed }.
    Throws when every group fails. Logic is ported from the legacy pullFeed(). */
 export async function pullFeed(jobs) {
     const settings = await loadSettings();
     const titleKeywords    = settings.title_keywords?.length    ? settings.title_keywords    : DEFAULT_TITLE_KEYWORDS;
     const locationKeywords = settings.location_keywords?.length ? settings.location_keywords : DEFAULT_LOCATION_KEYWORDS;
-
-    const lowScoreThreshold = settings.low_score_threshold ?? DEFAULT_LOW_SCORE_THRESHOLD;
 
     const failed = []; let truncated = 0;
     const results = await Promise.all(FEED_GROUPS.map(g =>
@@ -65,16 +64,17 @@ export async function pullFeed(jobs) {
             // listing shouldn't wipe your tracked progress.
             const newPosted = it.postedAt ? new Date(it.postedAt).getTime() : null;
             const oldPosted = existing.postedAt ? new Date(existing.postedAt).getTime() : null;
-            // An archived job that scored under the low-score threshold stays archived.
-            const lowArchived = existing.archived && existing.fit != null && existing.fit < lowScoreThreshold;
-            if (newPosted && oldPosted && newPosted > oldPosted && !isProtectedStatus(existing) && !lowArchived) {
+            // An archived job stays archived: it was removed on purpose (low score,
+            // Sr./Senior, title keyword), and a source bumping its date shouldn't undo that.
+            if (newPosted && oldPosted && newPosted > oldPosted && !isProtectedStatus(existing) && !existing.archived) {
                 // The score is kept: a repost is the same listing (often just an
                 // edited one, e.g. Greenhouse updated_at), so rescoring it would
                 // spend an AI call on a job that was already scored.
                 const history = [...(existing.history || [])];
                 history.push({ s: "new", t: Date.now(), by: "Auto feed" });
                 const updated = {
-                    ...existing, postedAt: it.postedAt, archived: false, status: "new", history
+                    ...existing, postedAt: it.postedAt, archived: false, status: "new", history,
+                    tags: (existing.tags || []).includes("repost") ? existing.tags : [...(existing.tags || []), "repost"]
                 };
                 await upsertJob(updated);
                 next = next.map(j => j.id === updated.id ? updated : j);
