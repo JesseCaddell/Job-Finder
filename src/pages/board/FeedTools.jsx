@@ -16,6 +16,7 @@ function ToolRow({ icon: Icon, children, onClick }) {
    pointer to Feed preferences. Cleanup only archives; it never deletes. */
 export default function FeedTools({ actions, lowScoreThreshold, onAdd }) {
     const [open, setOpen] = useState(true);
+    const [adminOpen, setAdminOpen] = useState(false);
     const [keyword, setKeyword] = useState("");
 
     const removeByKeyword = async () => {
@@ -39,8 +40,6 @@ export default function FeedTools({ actions, lowScoreThreshold, onAdd }) {
                             ? `■ Stop (${actions.scoreAll.i}/${actions.scoreAll.n})`
                             : <><Sparkles size={16} /> Score all new jobs</>}
                     </button>
-                    <ToolRow icon={RotateCcw} onClick={actions.clearNewScores}>Clear scores on New</ToolRow>
-                    <ToolRow icon={History} onClick={actions.restoreScores}>Restore scores from history</ToolRow>
                     <hr />
                     <p className="tools-label">CLEAN UP NEW</p>
                     <ToolRow icon={Archive} onClick={actions.removeLowScores}>Remove low scores (under {lowScoreThreshold})</ToolRow>
@@ -58,6 +57,15 @@ export default function FeedTools({ actions, lowScoreThreshold, onAdd }) {
                     </div>
                     <ToolRow icon={Clock3} onClick={actions.archiveOldPostings}>Archive postings 30+ days old</ToolRow>
                     <p className="tools-note">Cleanup moves jobs to Archive; it never permanently deletes them.</p>
+                    <hr />
+                    <button type="button" className="tools-sub-head" onClick={() => setAdminOpen(o => !o)} aria-expanded={adminOpen}>
+                        <span className="tools-label">ADMIN</span>
+                        <ChevronUp size={14} className={adminOpen ? "" : "flipped"} />
+                    </button>
+                    {adminOpen && <>
+                        <ToolRow icon={RotateCcw} onClick={actions.clearNewScores}>Clear scores on New</ToolRow>
+                        <ToolRow icon={History} onClick={actions.restoreScores}>Restore scores from history</ToolRow>
+                    </>}
                 </>}
             </section>
 
