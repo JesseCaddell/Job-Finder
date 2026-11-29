@@ -1,11 +1,15 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import LegacyModal from "../../components/legacy/LegacyModal.jsx";
 import { useToast } from "../../components/Toast.jsx";
 import { useJobs } from "../../context/JobsContext.jsx";
+import { addFeedSource, loadFeedSources } from "../../lib/feedSources.js";
 import { domain, newId } from "../../lib/format.js";
+import { importJobFromUrl } from "../../lib/jobImport.js";
 import { classifyTrack } from "../../lib/tracks.js";
+import { ATS_LABEL, parseJobLink } from "../../../netlify/lib/job-link.js";
 
-const SOURCES = ["LinkedIn", "Welcome to the Jungle", "Handshake", "USAJOBS", "Company site", "Auto feed", "Referral", "Other"];
+const SOURCES = ["LinkedIn", "Welcome to the Jungle", "Handshake", "USAJOBS", "Greenhouse", "Lever", "Ashby", "Company site", "Auto feed", "Referral", "Other"];
+const prettify = slug => String(slug || "").replace(/[-_]+/g, " ").replace(/\b\w/g, c => c.toUpperCase()).trim();
 
 // Prefill company/source from a pasted posting URL.
 function guessFromUrl(url, current) {
@@ -25,12 +29,68 @@ function guessFromUrl(url, current) {
 
 /* Add a job, or edit one when `job` is given. Old look on purpose (see legacy.css). */
 export default function AddEditJobModal({ job, onClose }) {
-    const { saveJob, who } = useJobs();
+    const { jobs, saveJob, who } = useJobs();
     const toast = useToast();
     const [f, setF] = useState(job
         ? { url: job.url || "", title: job.title || "", company: job.company || "", loc: job.loc || "", src: job.src || "Other", tags: (job.tags || []).join(", "), notes: job.notes || "" }
         : { url: "", title: "", company: "", loc: "", src: "LinkedIn", tags: "", notes: "" });
     const set = k => e => setF(prev => ({ ...prev, [k]: e.target.value }));
+
+    // Paste-a-link import: reads the posting (parse-job function) and fills the form.
+    const [importing, setImporting] = useState(false);
+    const [note, setNote] = useState(null);            // { kind: "ok" | "err", text }
+    const [source, setSource] = useState(null);        // { ats, slug } when the link is a Greenhouse/Lever/Ashby posting
+    const [sourceKnown, setSourceKnown] = useState(false);   // already in env vars or the app's feed sources
+    const [addSource, setAddSource] = useState(false);
+    const [postedAt, setPostedAt] = useState(null);
+    const lastImported = useRef(job?.url || "");
+
+    const runImport = async (raw, { force = false } = {}) => {
+        const url = (raw || "").trim();
+        if (!/^https?:\/\//i.test(url) || importing) return;
+        if (!force && url === lastImported.current) return;
+        lastImported.current = url;
+
+        // The board is known from the link alone, so the feed-source checkbox
+        // shows even when the posting itself can't be read (e.g. it's closed).
+        const link = parseJobLink(url);
+        const linkSource = link ? { ats: link.ats, slug: link.slug } : null;
+        setSource(linkSource); setAddSource(false); setSourceKnown(false);
+        if (linkSource) {
+            const have = await loadFeedSources();
+            setSourceKnown(have.some(x => x.ats === linkSource.ats && x.slug.toLowerCase() === linkSource.slug.toLowerCase()));
+        }
+
+        setImporting(true); setNote(null);
+        try {
+            const out = await importJobFromUrl(url);
+            const j = out.job;
+            setPostedAt(j.postedAt || null);
+            if (out.sourceInEnv) setSourceKnown(true);
+            setF(prev => {
+                const guessed = guessFromUrl(url, { company: "x" });   // src only — company comes from the posting
+                return {
+                    ...prev,
+                    url: j.url || url,
+                    title: j.title || prev.title,
+                    company: j.company || prev.company,
+                    loc: j.location || prev.loc,
+                    notes: j.description || prev.notes,
+                    src: out.source ? ATS_LABEL[out.source.ats] : (guessed.src || prev.src)
+                };
+            });
+            const dup = jobs.find(x => x.url && x.url === (j.url || url) && x.id !== job?.id);
+            setNote(dup
+                ? { kind: "err", text: `Already on your board: "${dup.title}".` }
+                : { kind: "ok", text: "Filled in from the posting. Check it over, then save." });
+        } catch (e) {
+            if (e.source) { setSource(e.source); setSourceKnown(!!e.sourceInEnv || sourceKnown); }
+            if (!job) setF(prev => ({ ...prev, ...guessFromUrl(url, prev) }));   // best guess from the domain
+            setNote({ kind: "err", text: e.message });
+        } finally {
+            setImporting(false);
+        }
+    };
 
     const save = async () => {
         const data = {
@@ -38,6 +98,9 @@ export default function AddEditJobModal({ job, onClose }) {
             src: f.src, tags: f.tags.split(",").map(t => t.trim()).filter(Boolean), notes: f.notes.trim()
         };
         if (!data.title && !data.url) { toast("Add at least a title or a link"); return; }
+        if (postedAt) data.postedAt = postedAt;
+        if (!job && data.url && jobs.some(x => x.url === data.url)
+            && !window.confirm("A job with this link is already on your board. Add it again?")) return;
 
         if (job) {
             const titleChanged = data.title !== job.title;
@@ -55,6 +118,11 @@ export default function AddEditJobModal({ job, onClose }) {
             });
             toast("Added to your board");
         }
+        if (addSource && source) {
+            const name = f.company.trim() || prettify(source.slug);
+            const { added } = await addFeedSource({ ...source, name });
+            toast(added ? `${name} added to your feed sources — Pull feed will include it` : `${name} is already a feed source`);
+        }
         onClose();
     };
 
@@ -62,12 +130,28 @@ export default function AddEditJobModal({ job, onClose }) {
         <LegacyModal title={job ? "Edit job" : "Add a job"} onClose={onClose}>
             <div className="lg-field">
                 <label>Link to the posting</label>
-                <input
-                    value={f.url} onChange={set("url")} autoFocus={!job}
-                    onBlur={() => { const u = f.url.trim(); if (u) setF(prev => ({ ...prev, ...guessFromUrl(u, prev) })); }}
-                    placeholder="Paste a URL — we'll prefill what we can"
-                />
+                <div className="lg-urlrow">
+                    <input
+                        value={f.url} onChange={set("url")} autoFocus={!job}
+                        onPaste={e => { if (!job) runImport(e.clipboardData.getData("text")); }}
+                        onBlur={() => { if (!job) runImport(f.url); }}
+                        onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); runImport(f.url, { force: true }); } }}
+                        placeholder="Paste a URL — we'll read the posting and fill in the form"
+                    />
+                    <button type="button" className="lg-btn ghost sm" onClick={() => runImport(f.url, { force: true })} disabled={importing || !f.url.trim()}>
+                        {importing ? "Reading…" : "Fetch details"}
+                    </button>
+                </div>
             </div>
+            {note && <p className={"lg-note " + note.kind}>{note.text}</p>}
+            {source && (sourceKnown
+                ? <p className="lg-check static">✓ {f.company.trim() || prettify(source.slug)} is already one of your feed sources.</p>
+                : (
+                    <label className="lg-check">
+                        <input type="checkbox" checked={addSource} onChange={e => setAddSource(e.target.checked)} />
+                        <span>Also add <b>{f.company.trim() || prettify(source.slug)}</b> to my feed sources ({ATS_LABEL[source.ats]}), so Pull feed checks their openings</span>
+                    </label>
+                ))}
             <div className="lg-row2">
                 <div className="lg-field"><label>Role title</label><input value={f.title} onChange={set("title")} placeholder="Technical Project Manager" /></div>
                 <div className="lg-field"><label>Company</label><input value={f.company} onChange={set("company")} placeholder="Acme Co." /></div>

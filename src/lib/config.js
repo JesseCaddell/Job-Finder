@@ -6,7 +6,8 @@ import { authStorage } from "./authStorage.js";
 export let CONFIG = {
     supabase: { url: "", anonKey: "" },
     scoringUrl: "/.netlify/functions/score-fit",
-    improveUrl: "/.netlify/functions/improve-resume"
+    improveUrl: "/.netlify/functions/improve-resume",
+    parseJobUrl: "/.netlify/functions/parse-job"
 };
 
 /* Set after loadConfig() resolves. ES live bindings: importers see the

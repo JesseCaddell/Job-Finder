@@ -39,6 +39,7 @@ export async function handler() {
             supabase: { url, anonKey },
             scoringUrl: "/.netlify/functions/score-fit",
             improveUrl: "/.netlify/functions/improve-resume",
+            parseJobUrl: "/.netlify/functions/parse-job",
             features
         })
     };

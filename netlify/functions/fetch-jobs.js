@@ -14,6 +14,8 @@
 //   USAJOBS_KEY       = your key from developer.usajobs.gov (optional)
 //   USAJOBS_EMAIL     = the email you registered with USAJOBS (required if KEY set)
 //   ADZUNA_APP_ID + ADZUNA_APP_KEY = free keys from developer.adzuna.com (optional)
+//   (Companies can also be added from the app — Add a job → "add to feed sources" —
+//    and arrive in the request body as extraBoards; they're merged with these.)
 //   HN_FEEDS          = "true" to add the Hacker News sources (no key needed):
 //                       YC job ads (jobstories) and the monthly "Who is hiring?" thread
 //
@@ -284,9 +286,18 @@ export async function handler(event){
     const titleKeywords    = Array.isArray(body.titleKeywords) && body.titleKeywords.length ? body.titleKeywords : DEFAULT_TITLE_KEYWORDS;
     const locationKeywords = Array.isArray(body.locationKeywords) && body.locationKeywords.length ? body.locationKeywords : DEFAULT_LOCATION_KEYWORDS;
 
-    const ghBoards=(process.env.GREENHOUSE_BOARDS||"").split(",").map(s=>s.trim()).filter(Boolean);
-    const lvCos=(process.env.LEVER_COMPANIES||"").split(",").map(s=>s.trim()).filter(Boolean);
-    const ashbyCos=(process.env.ASHBY_COMPANIES||"").split(",").map(s=>s.trim()).filter(Boolean);
+    // Env-var companies plus the ones added in the app (body.extraBoards, from
+    // Supabase settings.feed_sources), de-duplicated case-insensitively.
+    const extra = body.extraBoards && typeof body.extraBoards === "object" ? body.extraBoards : {};
+    const boardList = (envName, ats) => {
+        const fromApp = (Array.isArray(extra[ats]) ? extra[ats] : []).filter(x=>typeof x==="string").map(s=>s.trim()).filter(Boolean);
+        const seenSlugs = new Set();
+        return [...(process.env[envName]||"").split(",").map(s=>s.trim()).filter(Boolean), ...fromApp]
+            .filter(s=>{ const k=s.toLowerCase(); if(seenSlugs.has(k)) return false; seenSlugs.add(k); return true; });
+    };
+    const ghBoards=boardList("GREENHOUSE_BOARDS","greenhouse");
+    const lvCos=boardList("LEVER_COMPANIES","lever");
+    const ashbyCos=boardList("ASHBY_COMPANIES","ashby");
 
     // Chunked mode (the app's pull): body.sources picks source groups and, for
     // the board-list groups, body.offset picks a BOARD_CHUNK-sized slice of boards;
