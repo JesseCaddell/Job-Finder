@@ -1,4 +1,5 @@
 import { feedConfigured } from "./config.js";
+import { boardsBySource } from "./feedSources.js";
 import { loadSettings, upsertJob } from "./data.js";
 import { DEFAULT_LOCATION_KEYWORDS, DEFAULT_TITLE_KEYWORDS } from "./defaults.js";
 import { newId } from "./format.js";
@@ -8,7 +9,13 @@ import { classifyTrack } from "./tracks.js";
 const FEED_ENDPOINT = "/.netlify/functions/fetch-jobs";
 
 export const NO_FEED_MSG = "No feed sources configured — set GREENHOUSE_BOARDS, LEVER_COMPANIES, etc. in Netlify (see .env.example)";
-export { feedConfigured };
+
+/* The feed can run when Netlify has source env vars OR companies were added in
+   the app (Settings → feed_sources). Use this instead of feedConfigured() alone. */
+export async function feedAvailable() {
+    if (feedConfigured()) return true;
+    return (await loadSettings()).feed_sources?.length > 0;
+}
 
 // The pull is split into one request per source group (and, for the board-list
 // groups, one per slice of boards via meta.next) so no single call runs long
@@ -44,8 +51,9 @@ export async function pullFeed(jobs) {
     const locationKeywords = settings.location_keywords?.length ? settings.location_keywords : DEFAULT_LOCATION_KEYWORDS;
 
     const failed = []; let truncated = 0;
+    const extraBoards = boardsBySource(settings.feed_sources);
     const results = await Promise.all(FEED_GROUPS.map(g =>
-        fetchFeedGroup(g, { titleKeywords, locationKeywords })
+        fetchFeedGroup(g, { titleKeywords, locationKeywords, extraBoards })
             .catch(e => { failed.push(g); console.warn("[feed]", e); return { jobs: [], truncated: 0 }; })));
     const list = results.flatMap(r => { truncated += r.truncated; return r.jobs; });
     if (failed.length === FEED_GROUPS.length) throw new Error("all feed groups failed");

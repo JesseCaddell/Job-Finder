@@ -36,6 +36,7 @@ create table if not exists jobs (
 
 -- Upgrading an existing database? Run this once:
 alter table jobs add column if not exists track text;
+alter table settings add column if not exists feed_sources jsonb default '[]';
 
 -- Shared settings (one row)
 create table if not exists settings (
@@ -47,7 +48,8 @@ create table if not exists settings (
                                         low_score_threshold int default 50,
                                         feed_url  text,
     title_keywords    jsonb default '[]',   -- fetch-jobs.js title match list, editable in Settings
-    location_keywords jsonb default '[]'    -- fetch-jobs.js location match list, editable in Settings
+    location_keywords jsonb default '[]',   -- fetch-jobs.js location match list, editable in Settings
+    feed_sources      jsonb default '[]'    -- [{ats, slug, name}] companies added in the app; merged with the GREENHOUSE_BOARDS etc. env vars
 );
 insert into settings (id) values (1) on conflict do nothing;
 

@@ -4,7 +4,7 @@ import Checkbox from "../../components/Checkbox.jsx";
 import { useToast } from "../../components/Toast.jsx";
 import { useApp } from "../../context/AppContext.jsx";
 import { useJobs } from "../../context/JobsContext.jsx";
-import { feedConfigured, feedSummary, NO_FEED_MSG, pullFeed } from "../../lib/feed.js";
+import { feedAvailable, feedSummary, NO_FEED_MSG, pullFeed } from "../../lib/feed.js";
 import { filterJobs, SORT_OPTIONS } from "../../lib/jobsView.js";
 import { STAGES, stageMeta } from "../../lib/stages.js";
 import AddEditJobModal from "./AddEditJobModal.jsx";
@@ -41,7 +41,7 @@ export default function Board() {
     }, [jobs]);
 
     const pull = async () => {
-        if (!feedConfigured()) { toast(NO_FEED_MSG); return; }
+        if (!(await feedAvailable())) { toast(NO_FEED_MSG); return; }
         setPulling(true); toast("Pulling feed…");
         try {
             const result = await pullFeed(jobs);

@@ -2,7 +2,8 @@ import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { useToast } from "../../components/Toast.jsx";
 import { loadJobs } from "../../lib/data.js";
-import { feedConfigured, feedSummary, NO_FEED_MSG, pullFeed } from "../../lib/feed.js";
+import { feedAvailable, feedSummary, NO_FEED_MSG, pullFeed } from "../../lib/feed.js";
+import FeedSourcesCard from "./FeedSourcesCard.jsx";
 import KeywordManager from "./KeywordManager.jsx";
 import LocationsCard from "./LocationsCard.jsx";
 import useFeedSettings from "./useFeedSettings.js";
@@ -16,7 +17,7 @@ export default function FeedPreferences() {
     const [pulling, setPulling] = useState(false);
 
     const pull = async () => {
-        if (!feedConfigured()) { toast(NO_FEED_MSG); return; }
+        if (!(await feedAvailable())) { toast(NO_FEED_MSG); return; }
         setPulling(true); toast("Pulling feed…");
         try {
             toast(feedSummary(await pullFeed(await loadJobs())));
@@ -46,6 +47,8 @@ export default function FeedPreferences() {
             </section>
 
             <LocationsCard locations={locationKw} onChange={changeLocationKw} />
+
+            <FeedSourcesCard />
 
             <section className="card">
                 <div className="card-intro">

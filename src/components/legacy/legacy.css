@@ -58,3 +58,13 @@
 .lg-hist b { color: var(--ink); font-weight: 550; }
 
 @media (max-width: 680px) { .lg-row2 { grid-template-columns: 1fr; } }
+
+/* Paste-a-link import (Add job) */
+.lg-urlrow { display: flex; gap: 8px; }
+.lg-urlrow input { flex: 1; min-width: 0; }
+.lg-note { font-size: 12.5px; line-height: 1.45; margin: -6px 0 14px; color: var(--ink-soft); }
+.lg-note.ok { color: var(--green); }
+.lg-note.err { color: var(--red); }
+.lg-check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--ink); margin: -2px 0 14px; cursor: pointer; line-height: 1.4; }
+.lg-check input { width: auto; margin-top: 2px; accent-color: var(--accent); }
+.lg-check.static { cursor: default; color: var(--ink-soft); }
