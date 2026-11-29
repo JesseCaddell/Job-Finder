@@ -1,6 +1,14 @@
 # Session State
 
-Last updated: 2026-10-22. Latest commit on `master`: `da53eed` (PR #12 merged).
+Last updated: 2026-11-28. Latest commit on `main`: `67b82ff` (PR #20 merged).
+
+## Done this session (2026-11-28): paste-a-link import and feed sources (PRs #19, #20)
+
+- **Add a job reads the posting.** Pasting a link (or Fetch details / Enter) calls the new `netlify/functions/parse-job.js` and fills title, company, location, description, source and posted date. Greenhouse, Lever and Ashby links use the board's public API (no AI, shared link parser in `netlify/lib/job-link.js`). Any other page is read via its JobPosting data plus a Haiku call only for missing title/company/location; the description is the page's own text. Sites that block bots (LinkedIn, Handshake, WTTJ) show a message and leave the form manual. The posting's canonical URL is saved so the feed treats it as a duplicate.
+- **"Also add <company> to my feed sources" checkbox** for Greenhouse/Lever/Ashby links. Stored in Supabase `settings.feed_sources` (`[{ats, slug, name}]`, column already added), sent to `fetch-jobs.js` as `extraBoards` and merged with the env vars. Settings, Feed preferences has a "Companies you added" card with remove buttons. Pull feed now works with app-added sources only (`feedAvailable()` in `src/lib/feed.js`).
+- **Checkbox safety (PR #20).** It appears only after `parse-job` has said whether the company is already in the Netlify env vars; hidden if that can't be checked. The feed de-duplicates env and app sources anyway.
+- **Scoring stays manual.** Unscored cards already have a per-job Score fit button (hidden only for "Needs review", an empty description). Imported jobs always have a description.
+- Verified: `parse-job` against the live Smartsheet Greenhouse posting, `fetch-jobs` with a body-only company, and the paste-a-link flow working in the app (user confirmed). Not verified: the page-plus-AI route (needs `ANTHROPIC_API_KEY`), and PR #20's failure paths (block the `parse-job` request in dev tools; the checkbox should not appear).
 
 ## Done this session: Figma redesign, migrated to Vite + React
 
@@ -39,7 +47,7 @@ Not verified: Pull feed and scoring through the Netlify functions, realtime betw
 ## Still open
 
 - **Feed sources: one source of truth? (decide later.)** Feed companies live in two places: the Netlify env vars `GREENHOUSE_BOARDS`, `LEVER_COMPANIES`, `ASHBY_COMPANIES` (the base) and Supabase `settings.feed_sources` (companies added from Add a job). `fetch-jobs.js` merges and de-duplicates them. To unify: copy the three env lists into `feed_sources`, confirm Pull feed returns the same companies, then delete the env vars. Until then, removing a migrated company in Settings would do nothing, since the env var still pulls it.
-- **Paste-a-link import** (`parse-job` function, Add a job dialog) is built but the page-plus-AI route (non-Greenhouse/Lever/Ashby sites) and the dialog itself are not yet tested in a browser.
+- **Paste-a-link import: untested paths.** The page-plus-AI route for non-Greenhouse/Lever/Ashby sites, Lever and Ashby links, and the unreachable-service case. Greenhouse works.
 
 - **Job posting quality and scoring** (user's top priority, in the untracked `docs/fix_list.md`): descriptions look cut off or arrive as escaped HTML, so the AI says the posting is incomplete and scores unreliably. Check what `fetch-jobs.js` stores in `notes`.
 - **Database column.** `alter table jobs add column if not exists track text;` was flagged earlier but never confirmed as run in Supabase.
