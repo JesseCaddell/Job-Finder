@@ -38,6 +38,9 @@ Not verified: Pull feed and scoring through the Netlify functions, realtime betw
 
 ## Still open
 
+- **Feed sources: one source of truth? (decide later.)** Feed companies live in two places: the Netlify env vars `GREENHOUSE_BOARDS`, `LEVER_COMPANIES`, `ASHBY_COMPANIES` (the base) and Supabase `settings.feed_sources` (companies added from Add a job). `fetch-jobs.js` merges and de-duplicates them. To unify: copy the three env lists into `feed_sources`, confirm Pull feed returns the same companies, then delete the env vars. Until then, removing a migrated company in Settings would do nothing, since the env var still pulls it.
+- **Paste-a-link import** (`parse-job` function, Add a job dialog) is built but the page-plus-AI route (non-Greenhouse/Lever/Ashby sites) and the dialog itself are not yet tested in a browser.
+
 - **Job posting quality and scoring** (user's top priority, in the untracked `docs/fix_list.md`): descriptions look cut off or arrive as escaped HTML, so the AI says the posting is incomplete and scores unreliably. Check what `fetch-jobs.js` stores in `notes`.
 - **Database column.** `alter table jobs add column if not exists track text;` was flagged earlier but never confirmed as run in Supabase.
 - **Earlier resume uploads may be untagged.** Tag each PM or Dev in Settings, then Search profile & resumes.
