@@ -51,22 +51,20 @@ export default function AddEditJobModal({ job, onClose }) {
         if (!force && url === lastImported.current) return;
         lastImported.current = url;
 
-        // The board is known from the link alone, so the feed-source checkbox
-        // shows even when the posting itself can't be read (e.g. it's closed).
+        // The checkbox waits for the server's answer (it alone can see the Netlify
+        // env vars). The app's own feed_sources list is loaded now so it's ready.
         const link = parseJobLink(url);
         const linkSource = link ? { ats: link.ats, slug: link.slug } : null;
-        setSource(linkSource); setAddSource(false); setSourceKnown(false);
-        if (linkSource) {
-            const have = await loadFeedSources();
-            setSourceKnown(have.some(x => x.ats === linkSource.ats && x.slug.toLowerCase() === linkSource.slug.toLowerCase()));
-        }
+        setSource(null); setAddSource(false); setSourceKnown(false);
+        const have = linkSource ? await loadFeedSources() : [];
+        const inApp = !!linkSource && have.some(x => x.ats === linkSource.ats && x.slug.toLowerCase() === linkSource.slug.toLowerCase());
 
         setImporting(true); setNote(null);
         try {
             const out = await importJobFromUrl(url);
             const j = out.job;
             setPostedAt(j.postedAt || null);
-            if (out.sourceInEnv) setSourceKnown(true);
+            if (out.source) { setSource(out.source); setSourceKnown(inApp || out.sourceInEnv); }
             setF(prev => {
                 const guessed = guessFromUrl(url, { company: "x" });   // src only — company comes from the posting
                 return {
@@ -84,7 +82,9 @@ export default function AddEditJobModal({ job, onClose }) {
                 ? { kind: "err", text: `Already on your board: "${dup.title}".` }
                 : { kind: "ok", text: "Filled in from the posting. Check it over, then save." });
         } catch (e) {
-            if (e.source) { setSource(e.source); setSourceKnown(!!e.sourceInEnv || sourceKnown); }
+            // Offer the feed-source checkbox only when the server could check the
+            // Netlify env vars; otherwise we might add a company that's already there.
+            if (e.source && e.envKnown) { setSource(e.source); setSourceKnown(inApp || e.sourceInEnv); }
             if (!job) setF(prev => ({ ...prev, ...guessFromUrl(url, prev) }));   // best guess from the domain
             setNote({ kind: "err", text: e.message });
         } finally {

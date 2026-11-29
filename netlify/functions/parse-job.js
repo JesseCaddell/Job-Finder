@@ -255,6 +255,6 @@ export async function handler(event) {
         });
     } catch (e) {
         console.error("parse-job error:", e);
-        return fail(502, "Couldn't read that posting right now. Try again, or fill in the details by hand.");
+        return json(502, { error: "Couldn't read that posting right now. Try again, or fill in the details by hand.", source, sourceInEnv });
     }
 }
