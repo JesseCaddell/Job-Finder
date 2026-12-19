@@ -11,8 +11,8 @@ import AddEditJobModal from "./AddEditJobModal.jsx";
 import AiChatWindow from "./AiChatWindow.jsx";
 import DetailsModal from "./DetailsModal.jsx";
 import FeedToolsWindow from "./FeedToolsWindow.jsx";
-import Inspector from "./Inspector.jsx";
 import PostingCard from "./PostingCard.jsx";
+import PostingDialog from "./PostingDialog.jsx";
 import useJobActions from "./useJobActions.js";
 import "./board.css";
 
@@ -209,12 +209,12 @@ export default function Board() {
             </div>
 
             {selected && (
-                <Inspector
+                <PostingDialog
                     job={selected} actions={actions} lowScoreThreshold={lowScoreThreshold} explanations={prefs.ai.explanations}
                     scoring={actions.scoringId === selected.id}
                     onClose={() => setSelectedId(null)}
-                    onAsk={() => { setChatJobId(selected.id); setWindowName("ai"); }}
-                    onFullDetails={() => setDetailId(selected.id)}
+                    onAsk={() => { setChatJobId(selected.id); setWindowName("ai"); setSelectedId(null); }}
+                    onFullDetails={() => { setDetailId(selected.id); setSelectedId(null); }}
                 />
             )}
 
