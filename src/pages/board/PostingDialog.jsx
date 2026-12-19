@@ -1,26 +1,21 @@
 import { Link } from "react-router-dom";
+import FocusWindow from "../../components/FocusWindow.jsx";
 import Icon from "../../components/Icon.jsx";
 import { timeAgoLong } from "../../lib/format.js";
 import { attemptCount, STAGES, stageMeta } from "../../lib/stages.js";
 import { classifyTrack, TRACK_LABEL } from "../../lib/tracks.js";
 
-/* The right-hand "Posting details" panel. Follows the Focus frame; the stage
-   menu, Open posting and Full details are additions that keep what the old
-   Details dialog offered (keyboard stage changes, history, edit, delete). */
-export default function Inspector({ job: j, actions, lowScoreThreshold, explanations, scoring, onClose, onAsk, onFullDetails }) {
+/* The "Posting details" popup opened by clicking a card. The stage menu, Open
+   posting and Full details keep what the old Details dialog offered (stage
+   changes, history, edit, delete). */
+export default function PostingDialog({ job: j, actions, lowScoreThreshold, explanations, scoring, onClose, onAsk, onFullDetails }) {
     const track = j.track || classifyTrack(j.title);
     const note = j.feedback?.summary || j.why;
     const canArchive = j.fit != null && j.fit < lowScoreThreshold;
     const source = [j.src, `Added ${timeAgoLong(j.added)}`, j.by && `by ${j.by}`].filter(Boolean).join(" · ");
 
     return (
-        <aside className="inspector" aria-label="Posting details">
-            <header className="insp-head">
-                <Icon name="board" size={16} />
-                <h2>Posting details</h2>
-                <button type="button" className="fx-btn insp-close" onClick={onClose} aria-label="Close posting details">×</button>
-            </header>
-            <hr className="fx-rule" />
+        <FocusWindow title="Posting details" onClose={onClose} width={520}>
             <button
                 type="button" className={"fx-tag " + (track === "unsure" ? "hybrid" : track) + " insp-track"} onClick={() => actions.toggleTrack(j.id)}
                 title="Which resume scores this job — click to switch"
@@ -64,9 +59,8 @@ export default function Inspector({ job: j, actions, lowScoreThreshold, explanat
                     </button>
                 )}
             </div>
-            <div className="fx-spacer" />
             {canArchive && <p className="insp-foot">Jobs can be restored from <Link to="/archive">Archive</Link>.</p>}
-        </aside>
+        </FocusWindow>
     );
 }
 

@@ -71,15 +71,9 @@
 
 .board-status { font-size: 11px; font-weight: 500; line-height: 15px; color: var(--text-2); }
 
-/* ---- inspector ---- */
-.inspector {
-    flex: none; width: 273px; height: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 17px;
-    overflow-y: auto; background: var(--surface); border-left: 1px solid var(--stroke);
-}
-.insp-head { display: flex; align-items: center; justify-content: space-between; width: 100%; color: var(--text); }
-.insp-head h2 { font-size: 13px; font-weight: 600; line-height: 18px; }
-.insp-close { width: 36px; height: 36px; padding: 0; background: var(--accent-fill); border-color: transparent; border-radius: var(--radius-sm); font-size: 20px; color: var(--accent-fg); }
-.insp-track { white-space: pre; }
+/* ---- posting details popup ---- */
+.insp-track { align-self: flex-start; white-space: pre; }
+.insp-wide { align-self: flex-start; }
 .insp-title { font-family: var(--font-serif); font-size: 26px; font-weight: 400; line-height: 30px; color: var(--text); overflow-wrap: anywhere; }
 .insp-company { font-size: 14px; font-weight: 600; line-height: 19px; color: var(--text); }
 .insp-loc { font-size: 12px; line-height: 17px; color: var(--text-2); }
