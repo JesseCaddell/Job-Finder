@@ -96,7 +96,7 @@ export default function WorkspaceSettings() {
                                 <span className="fx-btn">{TRACK_LABEL[v.track] || "—"}</span>
                             </div>
                         ))}
-                        <Link to="/settings/profile" className="fx-btn fx-self-start">Upload or paste resume</Link>
+                        <div className="fx-row"><Link to="/settings/profile" className="fx-btn primary">Edit profile &amp; resumes</Link><Link to="/settings/profile" className="fx-btn">Upload or paste resume</Link></div>
                     </section>
 
                     <section className="fx-card">

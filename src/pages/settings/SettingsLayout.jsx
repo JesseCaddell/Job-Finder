@@ -1,29 +1,46 @@
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import "./settings.css";
 
-/* Settings frame from the Focus design: a heading, a Workspace / Board tab
-   pair, and the page below. The search profile, feed and keyword pages sit
-   under "Workspace settings" and are reached from its summary cards. */
+/* Settings frame from the Focus design: a heading and a row of tabs. The
+   design draws Workspace and Board settings; Search profile & resumes and Feed
+   preferences stay first-class tabs here because they hold the profile, resumes
+   and feed rules that drive scoring and Pull feed. */
+const TABS = [
+    { to: "/settings", label: "Workspace settings", match: p => p === "/settings" },
+    { to: "/settings/profile", label: "Search profile & resumes", match: p => p.startsWith("/settings/profile") },
+    { to: "/settings/feed", label: "Feed preferences", match: p => p.startsWith("/settings/feed") },
+    { to: "/settings/board", label: "Board settings", match: p => p.startsWith("/settings/board") }
+];
+
+const HEADINGS = [
+    { match: p => p.startsWith("/settings/board"), title: "Board settings", sub: "Control which pipeline columns appear on your board." },
+    { match: p => p.startsWith("/settings/profile"), title: "Search profile & resumes", sub: "Give AI the right context to find a more useful fit." },
+    { match: p => p.startsWith("/settings/feed/keywords"), title: "Title allowlist", sub: "Every title keyword Pull feed now matches against. Changes save automatically." },
+    { match: p => p.startsWith("/settings/feed"), title: "Feed preferences", sub: "Decide which titles and locations make it into your feed." },
+    { match: () => true, title: "Settings", sub: "AI, search profile, feed, and board access" }
+];
+
 export default function SettingsLayout() {
-    const board = useLocation().pathname.startsWith("/settings/board");
-    const workspaceIndex = useLocation().pathname.replace(/\/$/, "") === "/settings";
+    const path = useLocation().pathname.replace(/\/$/, "") || "/";
+    const { title, sub } = HEADINGS.find(h => h.match(path));
+    const board = path.startsWith("/settings/board");
+    const workspace = path === "/settings";
 
     return (
         <div className="settings-page">
             <header className="settings-head">
                 <div>
-                    <h1 className="fx-title">{board ? "Board settings" : "Settings"}</h1>
-                    <p className="fx-subtitle">{board ? "Control which pipeline columns appear on your board." : "AI, search profile, feed, and board access"}</p>
+                    <h1 className="fx-title">{title}</h1>
+                    <p className="fx-subtitle">{sub}</p>
                 </div>
-                {board
-                    ? <Link to="/board" className="fx-btn primary">Back to board</Link>
-                    : !workspaceIndex && <Link to="/settings" className="fx-btn">Back to workspace settings</Link>}
+                {board && <Link to="/board" className="fx-btn primary">Back to board</Link>}
             </header>
             <nav className="settings-tabs" aria-label="Settings sections">
-                <NavLink to="/settings" end={false} className={() => "settings-tab" + (board ? "" : " active")}>Workspace settings</NavLink>
-                <NavLink to="/settings/board" className={({ isActive }) => "settings-tab" + (isActive ? " active" : "")}>Board settings</NavLink>
+                {TABS.map(t => (
+                    <NavLink key={t.to} to={t.to} className={() => "settings-tab" + (t.match(path) ? " active" : "")}>{t.label}</NavLink>
+                ))}
             </nav>
-            <div className={"settings-content" + (board || workspaceIndex ? "" : " page-centered")}>
+            <div className={"settings-content" + (board || workspace ? "" : " settings-narrow")}>
                 <Outlet />
             </div>
         </div>

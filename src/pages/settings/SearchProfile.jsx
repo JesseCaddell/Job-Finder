@@ -62,11 +62,6 @@ export default function SearchProfile() {
 
     return (
         <>
-            <div className="page-heading">
-                <p className="eyebrow">YOUR WORKSPACE</p>
-                <h1>A clearer picture of you.</h1>
-                <p>Give AI the right context to find a more useful fit.</p>
-            </div>
 
             <div className="notice">
                 <Sparkles size={18} />

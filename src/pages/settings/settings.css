@@ -144,3 +144,17 @@
 .feed-sources { flex: 1; display: flex; flex-direction: column; gap: 12px; font-size: 12px; color: var(--ink-soft); }
 .source-tags { display: flex; gap: 8px; }
 .autosave-note { font-size: 12px; color: var(--ink-soft); }
+
+/* ---- Search profile, Feed preferences and Keywords pages ----
+   Their cards, buttons and fields predate the Focus design; these rules give
+   them the Focus card, serif heading and field styling. */
+.settings-narrow { max-width: 960px; }
+.settings-content .card { gap: 11px; padding: 16px; border-radius: var(--radius); }
+.settings-content .card-intro h2 { font-family: var(--font-serif); font-size: 18px; font-weight: 400; line-height: 25px; }
+.settings-content .card-intro p { font-size: 12px; line-height: 17px; }
+.settings-content .btn, .settings-content .btn-sm { height: auto; padding: 8px 11px; gap: 7px; font-size: 12px; line-height: 17px; border-radius: var(--radius); }
+.settings-content .input { min-height: 0; padding: 9px; background: var(--canvas); border-radius: var(--radius); }
+.settings-content .input input, .settings-content .plain-select { font-size: 13px; line-height: 18px; }
+.settings-content .field label { font-size: 12px; line-height: 17px; }
+.settings-content .notice { padding: 11px 14px; font-size: 12px; line-height: 17px; border-radius: var(--radius); }
+.settings-content .textarea { background: var(--canvas); border-radius: var(--radius); font-size: 13px; }

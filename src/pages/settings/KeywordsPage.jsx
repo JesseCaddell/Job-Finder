@@ -10,11 +10,6 @@ export default function KeywordsPage() {
 
     return (
         <>
-            <div className="page-heading">
-                <p className="eyebrow">YOUR WORKSPACE</p>
-                <h1>Your full allowlist.</h1>
-                <p>Every title keyword Pull feed now matches against. Changes save automatically.</p>
-            </div>
             <section className="card">
                 <div className="card-intro kw-intro">
                     <div>

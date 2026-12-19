@@ -35,11 +35,6 @@ export default function FeedPreferences() {
 
     return (
         <>
-            <div className="page-heading">
-                <p className="eyebrow">YOUR WORKSPACE</p>
-                <h1>Less noise. More possibility.</h1>
-                <p>Decide which titles and locations make it into your feed.</p>
-            </div>
 
             <section className="card">
                 <div className="card-intro">
