@@ -153,9 +153,11 @@ export default function Board() {
                             Moved to {stageMeta(moved.to).label} · <button type="button" onClick={undoMove}>Undo</button>
                         </div>
                     )}
+                    <button type="button" className="fx-btn lg soft" onClick={actions.scoreAllUnscored}>
+                        {actions.scoreAll ? <><Icon name="ai" spin /> Stop ({actions.scoreAll.i}/{actions.scoreAll.n})</> : <><Icon name="ai" /> Score all</>}
+                    </button>
                     <button type="button" className="fx-btn lg" onClick={() => setWindowName("tools")}><Icon name="more" /> Feed tools</button>
                     <Link to="/settings/board" className="fx-btn lg">Board settings</Link>
-                    <button type="button" className="fx-btn lg soft" onClick={() => { setChatJobId(selectedId); setWindowName("ai"); }}><Icon name="ai" /> Ask AI</button>
                 </div>
 
                 {noColumns ? (
