@@ -102,3 +102,4 @@
 .chat-user strong, .chat-ai strong { font-size: 13px; line-height: 18px; color: var(--text); }
 .chat-user p, .chat-ai p { font-size: 12px; line-height: 17px; color: var(--text-2); white-space: pre-wrap; }
 .chat-ai small { font-size: 11px; line-height: 15px; color: var(--text-2); }
+.pc-by { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; line-height: 14px; color: var(--text-2); }

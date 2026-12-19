@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import Icon from "../../components/Icon.jsx";
 import { timeAgoLong } from "../../lib/format.js";
-import { STAGES, stageMeta } from "../../lib/stages.js";
+import { attemptCount, STAGES, stageMeta } from "../../lib/stages.js";
 import { classifyTrack, TRACK_LABEL } from "../../lib/tracks.js";
 
 /* The right-hand "Posting details" panel. Follows the Focus frame; the stage
@@ -47,6 +47,7 @@ export default function Inspector({ job: j, actions, lowScoreThreshold, explanat
             <hr className="fx-rule" />
             <p className="insp-label">SOURCE</p>
             <p className="insp-source">{source}</p>
+            {attemptCount(j) > 0 && <p className="insp-source" title="Application history">↻ {attemptCount(j)}× applied</p>}
             <div className="insp-actions">
                 <label className="insp-move">
                     <span className="insp-label">MOVE TO</span>

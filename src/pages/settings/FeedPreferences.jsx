@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { useToast } from "../../components/Toast.jsx";
-import { loadJobs } from "../../lib/data.js";
+import { useJobs } from "../../context/JobsContext.jsx";
 import { feedAvailable, feedSummary, NO_FEED_MSG, pullFeed } from "../../lib/feed.js";
 import FeedSourcesCard from "./FeedSourcesCard.jsx";
 import KeywordManager from "./KeywordManager.jsx";
@@ -13,6 +13,7 @@ const SOURCES = ["Ashby", "YC (HN)", "HN Who’s Hiring"];
 
 export default function FeedPreferences() {
     const toast = useToast();
+    const { jobs, setJobs } = useJobs();
     const { loaded, titleKw, locationKw, changeTitleKw, changeLocationKw } = useFeedSettings();
     const [pulling, setPulling] = useState(false);
 
@@ -20,7 +21,9 @@ export default function FeedPreferences() {
         if (!(await feedAvailable())) { toast(NO_FEED_MSG); return; }
         setPulling(true); toast("Pulling feed…");
         try {
-            toast(feedSummary(await pullFeed(await loadJobs())));
+            const result = await pullFeed(jobs);
+            setJobs(result.jobs);
+            toast(feedSummary(result));
         } catch (e) {
             console.warn(e);
             toast("Couldn't reach the feed endpoint");

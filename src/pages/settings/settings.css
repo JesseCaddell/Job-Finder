@@ -97,7 +97,7 @@
 
 /* ---- local-mode team ---- */
 .member-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 13px; }
-.member-row .avatar { background: var(--ink); color: #fff; width: 28px; height: 28px; font-size: 11px; }
+.member-row .avatar { background: var(--ink); color: var(--surface); width: 28px; height: 28px; font-size: 11px; }
 .member-row span.name { flex: 1; }
 .member-add { display: flex; gap: 8px; }
 .member-add .input { flex: 1; }

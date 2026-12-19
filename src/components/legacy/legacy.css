@@ -30,7 +30,7 @@
 .lg-field textarea { resize: vertical; min-height: 64px; line-height: 1.5; }
 .lg-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-.lg-btn { height: 42px; padding: 0 16px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 550; font-size: 14px; display: inline-flex; align-items: center; gap: 7px; transition: .15s; white-space: nowrap; text-decoration: none; }
+.lg-btn { height: 42px; padding: 0 16px; border-radius: 10px; background: var(--accent); color: var(--on-action); font-weight: 550; font-size: 14px; display: inline-flex; align-items: center; gap: 7px; transition: .15s; white-space: nowrap; text-decoration: none; }
 .lg-btn:hover { background: var(--accent-press); }
 .lg-btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
 .lg-btn.ghost:hover { background: var(--line-soft); }

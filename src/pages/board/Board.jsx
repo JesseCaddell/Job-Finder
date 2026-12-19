@@ -41,7 +41,13 @@ export default function Board() {
     const [moved, setMoved] = useState(null);              // { id, from, to } for the Undo notice
     const [justDropped, setJustDropped] = useState(null);
     const movedTimer = useRef(null);
+    const scoreAfterPull = useRef(false);
     useEffect(() => () => clearTimeout(movedTimer.current), []);
+
+    // Auto-scoring waits for the pulled jobs to land in state (it still asks before spending AI calls).
+    useEffect(() => {
+        if (scoreAfterPull.current && !pulling) { scoreAfterPull.current = false; actions.scoreAllUnscored(); }
+    }, [jobs, pulling]);   // eslint-disable-line react-hooks/exhaustive-deps
 
     const patch = p => setFilter(f => ({ ...f, ...p }));
     const active = useMemo(() => jobs.filter(j => !j.archived), [jobs]);
@@ -67,7 +73,7 @@ export default function Board() {
             const result = await pullFeed(jobs);
             setJobs(result.jobs);
             toast(feedSummary(result));
-            if (prefs.ai.autoScore) actions.scoreAllUnscored();   // still asks before spending AI calls
+            if (prefs.ai.autoScore) scoreAfterPull.current = true;   // runs once the new jobs are rendered
         } catch (e) {
             console.warn(e);
             toast("Couldn't reach the feed endpoint");

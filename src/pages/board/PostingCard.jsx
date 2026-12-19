@@ -24,6 +24,7 @@ export default function PostingCard({ job: j, selected, fields, onOpen, onDragSt
             <div className="pc-controls">
                 <span className="pc-grip" title="Drag to move"><Icon name="grip" size={15} /></span>
                 <span className="pc-company">{j.company || "—"}</span>
+                {j.by && <span className="pc-by" title="Added by">by {j.by}</span>}
             </div>
             <h3 className="pc-title">{j.title || "Untitled role"}</h3>
             {fields.location && <p className="pc-meta">{j.loc || "Location not specified"}</p>}
@@ -36,7 +37,7 @@ export default function PostingCard({ job: j, selected, fields, onOpen, onDragSt
                         : <span className="fx-tag unsure">Not scored</span>)}
             </div>
             {fields.source && j.src && <p className="pc-meta">{j.src}</p>}
-            {fields.age && <p className="pc-meta">Added {timeAgo(j.added)}{j.by ? ` · by ${j.by}` : ""}</p>}
+            {fields.age && <p className="pc-meta">Added {timeAgo(j.added)}</p>}
         </article>
     );
 }

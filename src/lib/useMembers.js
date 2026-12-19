@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useApp } from "../context/AppContext.jsx";
+import { getLocalState } from "./data.js";
 import { useJobs } from "../context/JobsContext.jsx";
 
 /* The people on this board: everyone who has added a job (feed pulls don't
@@ -11,7 +12,8 @@ export default function useMembers() {
     return useMemo(() => {
         const names = new Set();
         if (account?.name) names.add(account.name);
-        if (sharedMode) jobs.forEach(j => { if (j.by && !/feed|auto/i.test(j.by)) names.add(j.by); });
+        if (!sharedMode) (getLocalState().members || []).forEach(m => names.add(m));
+        else jobs.forEach(j => { if (j.by && !/feed|auto/i.test(j.by)) names.add(j.by); });
         const list = [...names];
         return { count: Math.max(1, list.length), names: list, current: account?.name || "" };
     }, [jobs, account, sharedMode]);
