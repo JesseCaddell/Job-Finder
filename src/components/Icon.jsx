@@ -17,5 +17,5 @@ const ICONS = { ai, archive, arrow, board, grip, more, people, plus, refresh, se
 /* The line icons from the Focus design (src/assets/icons). Drawn as a mask so
    they take the surrounding text color and follow the active color scheme. */
 export default function Icon({ name, size = 15, spin = false }) {
-    return <span className={"icon" + (spin ? " spin" : "")} aria-hidden="true" style={{ width: size, height: size, "--icon": `url(${ICONS[name]})` }} />;
+    return <span className={"icon" + (spin ? " spin" : "")} aria-hidden="true" style={{ width: size, height: size, "--icon": `url("${ICONS[name]}")` }} />;
 }
