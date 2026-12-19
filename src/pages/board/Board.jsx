@@ -158,7 +158,6 @@ export default function Board() {
                     </button>
                     <button type="button" className="fx-btn lg" onClick={() => setWindowName("tools")}><Icon name="more" /> Feed tools</button>
                     <Link to="/settings/board" className="fx-btn lg">Board settings</Link>
-                    <button type="button" className="fx-btn lg soft" onClick={() => { setChatJobId(selectedId); setWindowName("ai"); }}><Icon name="ai" /> Ask AI</button>
                 </div>
 
                 {noColumns ? (
