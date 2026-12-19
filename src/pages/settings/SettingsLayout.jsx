@@ -40,7 +40,7 @@ export default function SettingsLayout() {
                     <NavLink key={t.to} to={t.to} className={() => "settings-tab" + (t.match(path) ? " active" : "")}>{t.label}</NavLink>
                 ))}
             </nav>
-            <div className={"settings-content" + (path.startsWith("/settings/feed") ? " settings-narrow" : "")}>
+            <div className={"settings-content" + (board || workspace ? "" : " settings-narrow")}>
                 <Outlet />
             </div>
         </div>

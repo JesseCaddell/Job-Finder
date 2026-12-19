@@ -161,13 +161,3 @@
 .settings-content .field label { font-size: 12px; line-height: 17px; }
 .settings-content .notice { padding: 11px 14px; font-size: 12px; line-height: 17px; border-radius: var(--radius); }
 .settings-content .textarea { background: var(--canvas); border-radius: var(--radius); font-size: 13px; }
-
-/* Search profile & resumes: the right column is narrow, so its cards stack. */
-.settings-col.side .threshold { flex-direction: column; align-items: stretch; gap: 10px; }
-.settings-col.side .threshold .field { width: 100px; }
-.settings-col.side .threshold p { font-size: 12px; line-height: 17px; }
-.settings-col.side .save-row { flex-direction: column; align-items: stretch; gap: 10px; }
-.settings-col.side .danger-zone { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; border-radius: var(--radius); }
-.settings-col.side .danger-zone-copy strong { font-size: 13px; }
-.settings-col.side .danger-zone-copy p { font-size: 12px; }
-.settings-col.side .card { padding: 16px; }

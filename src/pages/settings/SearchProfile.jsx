@@ -61,64 +61,61 @@ export default function SearchProfile() {
     if (!settings) return null;
 
     return (
-        <div className="settings-panels">
-            <div className="settings-col">
-                <ProfileCard profile={settings.profile} onSave={profile => persist({ profile })} onSaved={() => toast("Profile saved")} />
-                <ResumesCard settings={settings} persist={persist} toast={toast} />
+        <>
+
+            <div className="notice">
+                <Sparkles size={18} />
+                <p>
+                    Each job is scored against your search background and its matching resume: PM for product roles,
+                    Dev for engineering roles. Scores explain the fit; they don’t make the decision for you.
+                </p>
             </div>
 
-            <div className="settings-col side">
-                <div className="notice">
-                    <Sparkles size={18} />
+            <ProfileCard profile={settings.profile} onSave={profile => persist({ profile })} onSaved={() => toast("Profile saved")} />
+            <ResumesCard settings={settings} persist={persist} toast={toast} />
+
+            <section className="card">
+                <div className="card-intro">
+                    <h2>Low score threshold</h2>
+                    <p>A cleanup rule, not an automatic rejection.</p>
+                </div>
+                <div className="threshold">
+                    <div className="field">
+                        <label htmlFor="threshold">Below this score</label>
+                        <div className="input">
+                            <input
+                                id="threshold" type="number" min="0" max="100"
+                                value={threshold} onChange={e => setThreshold(e.target.value)}
+                            />
+                        </div>
+                    </div>
                     <p>
-                        Each job is scored against your search background and its matching resume: PM for product roles,
-                        Dev for engineering roles. Scores explain the fit; they don’t make the decision for you.
+                        Jobs scoring under {parseInt(threshold) || DEFAULT_LOW_SCORE_THRESHOLD} are eligible for “Remove low scores” in
+                        Feed tools. They move to Archive only when you choose to remove them.
                     </p>
                 </div>
+            </section>
 
-                <section className="card">
-                    <div className="card-intro">
-                        <h2>Low score threshold</h2>
-                        <p>A cleanup rule, not an automatic rejection.</p>
-                    </div>
-                    <div className="threshold">
-                        <div className="field">
-                            <label htmlFor="threshold">Below this score</label>
-                            <div className="input">
-                                <input
-                                    id="threshold" type="number" min="0" max="100"
-                                    value={threshold} onChange={e => setThreshold(e.target.value)}
-                                />
-                            </div>
-                        </div>
-                        <p>
-                            Jobs scoring under {parseInt(threshold) || DEFAULT_LOW_SCORE_THRESHOLD} are eligible for “Remove low scores” in
-                            Feed tools. They move to Archive only when you choose to remove them.
-                        </p>
-                    </div>
-                </section>
+            {!sharedMode && <LocalTeamCard passcode={passcode} onPasscode={setPasscode} />}
 
-                {!sharedMode && <LocalTeamCard passcode={passcode} onPasscode={setPasscode} />}
-
-                <div className="save-row">
-                    <span>Changes apply to future scoring. Rescore jobs from Feed tools.</span>
-                    <button type="button" className="btn btn-primary" onClick={saveAll}>Save settings</button>
-                </div>
-
-                <section className="danger-zone">
-                    <div className="danger-zone-copy">
-                        <strong>Danger zone</strong>
-                        <p>
-                            {sharedMode
-                                ? "Sign out everywhere. Your board, search background, and resumes stay in Supabase."
-                                : "Wipe all local data on this device."}
-                        </p>
-                    </div>
-                    <button type="button" className="btn btn-danger" onClick={dangerAction}>
-                        {sharedMode ? <><LogOut size={16} /> Sign out everywhere</> : "Clear all data"}
-                    </button>
-                </section>
+            <div className="save-row">
+                <span>Changes apply to future scoring. Rescore jobs from Feed tools.</span>
+                <button type="button" className="btn btn-primary" onClick={saveAll}>Save settings</button>
             </div>
-        </div>
+
+            <section className="danger-zone">
+                <div className="danger-zone-copy">
+                    <strong>Danger zone</strong>
+                    <p>
+                        {sharedMode
+                            ? "Sign out everywhere. Your board, search background, and resumes stay in Supabase."
+                            : "Wipe all local data on this device."}
+                    </p>
+                </div>
+                <button type="button" className="btn btn-danger" onClick={dangerAction}>
+                    {sharedMode ? <><LogOut size={16} /> Sign out everywhere</> : "Clear all data"}
+                </button>
+            </section>
+        </>
     );
 }
