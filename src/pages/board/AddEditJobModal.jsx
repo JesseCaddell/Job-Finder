@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import FocusWindow from "../../components/FocusWindow.jsx";
 import LegacyModal from "../../components/legacy/LegacyModal.jsx";
 import { useToast } from "../../components/Toast.jsx";
 import { useJobs } from "../../context/JobsContext.jsx";
@@ -27,13 +28,15 @@ function guessFromUrl(url, current) {
     return next;
 }
 
-/* Add a job, or edit one when `job` is given. Old look on purpose (see legacy.css). */
+/* Add a job (the Focus "Add posting" window), or edit one when `job` is given
+   (old look on purpose, see legacy.css). Pasting a link reads the posting and
+   fills the fields; the source, tags and description come from it too. */
 export default function AddEditJobModal({ job, onClose }) {
     const { jobs, saveJob, who } = useJobs();
     const toast = useToast();
     const [f, setF] = useState(job
         ? { url: job.url || "", title: job.title || "", company: job.company || "", loc: job.loc || "", src: job.src || "Other", tags: (job.tags || []).join(", "), notes: job.notes || "" }
-        : { url: "", title: "", company: "", loc: "", src: "LinkedIn", tags: "", notes: "" });
+        : { url: "", title: "", company: "", loc: "", src: "Other", tags: "", notes: "" });
     const set = k => e => setF(prev => ({ ...prev, [k]: e.target.value }));
 
     // Paste-a-link import: reads the posting (parse-job function) and fills the form.
@@ -126,8 +129,50 @@ export default function AddEditJobModal({ job, onClose }) {
         onClose();
     };
 
+    if (!job) {
+        return (
+            <FocusWindow title="Add job" subtitle="Add a posting directly to New." onClose={onClose} width={442}>
+                <div className="fx-field">
+                    <label htmlFor="add-url">Posting URL</label>
+                    <input
+                        id="add-url" className="fx-input" value={f.url} onChange={set("url")} autoFocus placeholder="https://"
+                        onPaste={e => runImport(e.clipboardData.getData("text"))}
+                        onBlur={() => runImport(f.url)}
+                        onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); runImport(f.url, { force: true }); } }}
+                    />
+                    {importing && <small className="fx-note">Reading the posting…</small>}
+                    {note && <small className={"fx-note" + (note.kind === "err" ? " err" : "")}>{note.text}</small>}
+                </div>
+                {source && (sourceKnown
+                    ? <p className="fx-note">✓ {f.company.trim() || prettify(source.slug)} is already one of your feed sources.</p>
+                    : (
+                        <label className="fx-check">
+                            <input type="checkbox" checked={addSource} onChange={e => setAddSource(e.target.checked)} />
+                            <span>Also add <b>{f.company.trim() || prettify(source.slug)}</b> to my feed sources ({ATS_LABEL[source.ats]}), so Pull feed checks their openings</span>
+                        </label>
+                    ))}
+                <div className="fx-field">
+                    <label htmlFor="add-title">Job title</label>
+                    <input id="add-title" className="fx-input" value={f.title} onChange={set("title")} placeholder="Enter job title" />
+                </div>
+                <div className="fx-field">
+                    <label htmlFor="add-company">Company</label>
+                    <input id="add-company" className="fx-input" value={f.company} onChange={set("company")} placeholder="Enter company name" />
+                </div>
+                <div className="fx-field">
+                    <label htmlFor="add-loc">Location</label>
+                    <input id="add-loc" className="fx-input" value={f.loc} onChange={set("loc")} placeholder="Enter location or remote" />
+                </div>
+                <div className="fx-row">
+                    <button type="button" className="fx-btn" onClick={onClose}>Cancel</button>
+                    <button type="button" className="fx-btn primary" onClick={save}>Add to New</button>
+                </div>
+            </FocusWindow>
+        );
+    }
+
     return (
-        <LegacyModal title={job ? "Edit job" : "Add a job"} onClose={onClose}>
+        <LegacyModal title="Edit job" onClose={onClose}>
             <div className="lg-field">
                 <label>Link to the posting</label>
                 <div className="lg-urlrow">

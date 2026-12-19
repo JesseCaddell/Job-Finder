@@ -152,3 +152,11 @@ once per environment (production and any deploy preview you test on):
    open the link, and confirm you land on "Choose a password to get started".
    Then use "Forgot password?" on `/login` and confirm the reset link lands on
    "Choose a new password".
+
+---
+
+## Ask AI chat (new `ask-ai` function)
+
+No SQL and no new environment variables. The chat reuses `ANTHROPIC_API_KEY` (and optional `ANTHROPIC_MODEL`).
+Redeploy on Netlify so `netlify/functions/ask-ai.js` is published. Until then the AI assistant window shows
+"The assistant is unavailable". Chat history is stored in the browser only.
