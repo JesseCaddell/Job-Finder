@@ -1,44 +1,70 @@
-import { useMemo, useState } from "react";
-import { ChevronDown, RefreshCw, Search } from "lucide-react";
-import Checkbox from "../../components/Checkbox.jsx";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import Icon from "../../components/Icon.jsx";
 import { useToast } from "../../components/Toast.jsx";
-import { useApp } from "../../context/AppContext.jsx";
 import { useJobs } from "../../context/JobsContext.jsx";
+import { usePrefs } from "../../context/PreferencesContext.jsx";
 import { feedAvailable, feedSummary, NO_FEED_MSG, pullFeed } from "../../lib/feed.js";
-import { filterJobs, SORT_OPTIONS } from "../../lib/jobsView.js";
+import { filterJobs } from "../../lib/jobsView.js";
 import { STAGES, stageMeta } from "../../lib/stages.js";
 import AddEditJobModal from "./AddEditJobModal.jsx";
+import AiChatWindow from "./AiChatWindow.jsx";
 import DetailsModal from "./DetailsModal.jsx";
-import FeedTools from "./FeedTools.jsx";
-import JobCard from "./JobCard.jsx";
+import FeedToolsWindow from "./FeedToolsWindow.jsx";
+import Inspector from "./Inspector.jsx";
+import PostingCard from "./PostingCard.jsx";
 import useJobActions from "./useJobActions.js";
 import "./board.css";
 
-// The board opens on New: the stage tabs are the per-stage destinations, so a
-// status change visibly moves a job somewhere.
-const DEFAULT_STAGE = "new";
+// The board's sort choices (Sort postings window). They order the cards in each column.
+const BOARD_SORTS = [
+    { value: "added", label: "Newest added" },
+    { value: "fit", label: "Highest fit score" },
+    { value: "title", label: "Job title A–Z" }
+];
+const STAGE_COUNT_COLOR = { new: "var(--dev-text)", applied: "var(--pm-text)", interview: "var(--review-text)", offer: "var(--offer-text)", denied: "var(--denied-text)" };
 
 export default function Board() {
-    const { account } = useApp();
     const { jobs, setJobs, loaded, lowScoreThreshold } = useJobs();
+    const { prefs } = usePrefs();
     const toast = useToast();
     const actions = useJobActions();
 
-    const [filter, setFilter] = useState({ stage: DEFAULT_STAGE, track: null, q: "", sort: "added" });
-    const [selected, setSelected] = useState(() => new Set());
-    const [adding, setAdding] = useState(false);
-    const [editing, setEditing] = useState(null);     // job being edited
+    const [filter, setFilter] = useState({ track: null, q: "", sort: "added" });
+    const [selectedId, setSelectedId] = useState(null);
+    const [windowName, setWindowName] = useState(null);    // "add" | "tools" | "sort" | "ai"
+    const [chatJobId, setChatJobId] = useState(null);
+    const [editing, setEditing] = useState(null);
     const [detailId, setDetailId] = useState(null);
     const [pulling, setPulling] = useState(false);
+    const [drag, setDrag] = useState({ id: null, over: null });
+    const [moved, setMoved] = useState(null);              // { id, from, to } for the Undo notice
+    const [justDropped, setJustDropped] = useState(null);
+    const movedTimer = useRef(null);
+    const scoreAfterPull = useRef(false);
+    useEffect(() => () => clearTimeout(movedTimer.current), []);
+
+    // Auto-scoring waits for the pulled jobs to land in state (it still asks before spending AI calls).
+    useEffect(() => {
+        if (scoreAfterPull.current && !pulling) { scoreAfterPull.current = false; actions.scoreAllUnscored(); }
+    }, [jobs, pulling]);   // eslint-disable-line react-hooks/exhaustive-deps
 
     const patch = p => setFilter(f => ({ ...f, ...p }));
-    const list = useMemo(() => filterJobs(jobs, filter), [jobs, filter]);
+    const active = useMemo(() => jobs.filter(j => !j.archived), [jobs]);
+    const selected = selectedId ? active.find(j => j.id === selectedId) : null;
+    useEffect(() => { if (selectedId && !selected) setSelectedId(null); }, [selectedId, selected]);
 
-    const counts = useMemo(() => {
+    const totals = useMemo(() => {
         const c = Object.fromEntries(STAGES.map(s => [s.key, 0]));
-        jobs.filter(j => !j.archived).forEach(j => { c[j.status] = (c[j.status] || 0) + 1; });
+        active.forEach(j => { c[j.status] = (c[j.status] || 0) + 1; });
         return c;
-    }, [jobs]);
+    }, [active]);
+
+    const columns = useMemo(() => STAGES
+        .filter(s => !prefs.hiddenColumns.includes(s.key))
+        .filter(s => !prefs.hideEmptyColumns || totals[s.key] > 0 || drag.id)
+        .map(s => ({ ...s, list: filterJobs(jobs, { stage: s.key, track: filter.track, q: filter.q, sort: filter.sort }) })),
+    [jobs, prefs.hiddenColumns, prefs.hideEmptyColumns, totals, filter, drag.id]);
 
     const pull = async () => {
         if (!(await feedAvailable())) { toast(NO_FEED_MSG); return; }
@@ -47,6 +73,7 @@ export default function Board() {
             const result = await pullFeed(jobs);
             setJobs(result.jobs);
             toast(feedSummary(result));
+            if (prefs.ai.autoScore) scoreAfterPull.current = true;   // runs once the new jobs are rendered
         } catch (e) {
             console.warn(e);
             toast("Couldn't reach the feed endpoint");
@@ -54,102 +81,178 @@ export default function Board() {
         setPulling(false);
     };
 
-    const allSelected = list.length > 0 && list.every(j => selected.has(j.id));
-    const toggleAll = on => setSelected(on ? new Set(list.map(j => j.id)) : new Set());
-    const toggleOne = (id, on) => setSelected(prev => { const n = new Set(prev); on ? n.add(id) : n.delete(id); return n; });
+    const moveJob = async (id, to) => {
+        const j = jobs.find(x => x.id === id);
+        if (!j || j.status === to) return;
+        const from = j.status;
+        await actions.setStatus(id, to, { silent: true });
+        clearTimeout(movedTimer.current);
+        setMoved({ id, from, to });
+        setJustDropped(to);
+        movedTimer.current = setTimeout(() => { setMoved(null); setJustDropped(null); }, 8000);
+    };
+    const undoMove = async () => {
+        if (!moved) return;
+        const { id, from } = moved;
+        clearTimeout(movedTimer.current);
+        setMoved(null); setJustDropped(null);
+        await actions.setStatus(id, from, { silent: true });
+        toast(`Moved back to ${stageMeta(from).label}`);
+    };
+
+    const endDrag = () => setDrag({ id: null, over: null });
+    const dropOn = key => e => { e.preventDefault(); const id = e.dataTransfer.getData("text/plain") || drag.id; endDrag(); if (id) moveJob(id, key); };
 
     if (!loaded) return null;
 
-    const stageLabel = filter.stage ? stageMeta(filter.stage).label.toLowerCase() + " " : "";
-    const emptyMessage = !jobs.length
-        ? "Paste a job link to get started — or pull the feed."
-        : filter.stage && !filter.track && !filter.q
-            ? `No ${stageMeta(filter.stage).label} roles right now — pick another stage above to see others.`
-            : "No roles match this filter.";
+    const newShown = filterJobs(jobs, { stage: "new", track: filter.track, q: filter.q }).length;
+    const chatJob = chatJobId ? active.find(j => j.id === chatJobId) : null;
+    const sortLabel = BOARD_SORTS.find(o => o.value === filter.sort).label;
+    const closeWindow = () => setWindowName(null);
+    const noColumns = columns.length === 0;
 
     return (
-        <div className="board page-centered">
-            <div className="board-heading">
-                <div className="page-heading">
-                    <p className="eyebrow">YOUR NEXT CHAPTER</p>
-                    <h1>A little closer to what’s next.</h1>
-                    <p>Your board, {account?.name}. Discover a role, check the fit, then move it forward.</p>
-                </div>
-                <button type="button" className="btn btn-primary" onClick={pull} disabled={pulling}>
-                    <RefreshCw size={16} /> {pulling ? "Pulling…" : "Pull feed now"}
-                </button>
-            </div>
-
-            <div className="stage-tabs" role="tablist" aria-label="Pipeline stages">
-                {STAGES.map(s => (
-                    <button
-                        type="button" role="tab" key={s.key} aria-selected={filter.stage === s.key}
-                        className={"stage-tab" + (filter.stage === s.key ? " active" : "")}
-                        onClick={() => patch({ stage: filter.stage === s.key ? null : s.key })}
-                    >
-                        <span className="stage-marker" style={{ background: s.color }} />
-                        <span className="stage-count serif">{counts[s.key] || 0}</span>
-                        <span className="stage-label">{s.label}</span>
+        <div className="board-page">
+            <div className="board-main">
+                <header className="board-header">
+                    <div className="board-title">
+                        <h1 className="fx-title board-h1">Job board</h1>
+                        <p className="fx-subtitle">{active.length} job{active.length === 1 ? "" : "s"} across {STAGES.length - prefs.hiddenColumns.length} stage{STAGES.length - prefs.hiddenColumns.length === 1 ? "" : "s"}</p>
+                    </div>
+                    <button type="button" className="fx-btn lg" onClick={pull} disabled={pulling}>
+                        <Icon name="refresh" spin={pulling} /> {pulling ? "Pulling…" : "Pull feed now"}
                     </button>
-                ))}
-            </div>
+                    <button type="button" className="fx-btn lg primary" onClick={() => setWindowName("add")}>
+                        <Icon name="plus" /> Add job
+                    </button>
+                </header>
 
-            <div className="feed-workspace">
-                <div className="feed-main">
-                    <div className="feed-search">
-                        <div className="input">
-                            <Search size={16} className="input-icon" />
-                            <input
-                                value={filter.q} onChange={e => patch({ q: e.target.value })}
-                                placeholder="Search title, company, location…" aria-label="Search jobs"
-                            />
-                        </div>
-                        <span className="select-wrap sort">
-                            <select value={filter.sort} onChange={e => patch({ sort: e.target.value })} aria-label="Sort jobs">
-                                {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                            </select>
-                            <ChevronDown size={16} />
-                        </span>
+                <div className="board-filters">
+                    <label className="board-search">
+                        <Icon name="search" size={16} />
+                        <input value={filter.q} onChange={e => patch({ q: e.target.value })} placeholder="Search title, company, location…" aria-label="Search postings" />
+                    </label>
+                    <button type="button" className={"fx-btn lg" + (!filter.track ? " on" : "")} aria-pressed={!filter.track} onClick={() => patch({ track: null })}>All tags</button>
+                    <button type="button" className={"fx-btn lg" + (filter.track === "dev" ? " on" : "")} aria-pressed={filter.track === "dev"} onClick={() => patch({ track: filter.track === "dev" ? null : "dev" })}>DEV</button>
+                    <button type="button" className={"fx-btn lg" + (filter.track === "pm" ? " on" : "")} aria-pressed={filter.track === "pm"} onClick={() => patch({ track: filter.track === "pm" ? null : "pm" })}>PM</button>
+                    <div className="sort-anchor">
+                        <button type="button" className="fx-btn lg" aria-haspopup="dialog" aria-expanded={windowName === "sort"} onClick={() => setWindowName(w => w === "sort" ? null : "sort")}>
+                            Sort: {sortLabel} <span className="sort-caret">▾</span>
+                        </button>
+                        {windowName === "sort" && <SortMenu value={filter.sort} onPick={v => { patch({ sort: v }); closeWindow(); }} onClose={closeWindow} />}
                     </div>
+                </div>
 
-                    <div className="tag-filters">
-                        <button
-                            type="button" className={"btn btn-outline btn-sm" + (!filter.track ? " on" : "")}
-                            onClick={() => patch({ track: null })}
-                        >All tags</button>
-                        <button type="button" className={"tag tag-blue filter-tag" + (filter.track === "dev" ? " on" : "")} onClick={() => patch({ track: filter.track === "dev" ? null : "dev" })}>DEV</button>
-                        <button type="button" className={"tag tag-purple filter-tag" + (filter.track === "pm" ? " on" : "")} onClick={() => patch({ track: filter.track === "pm" ? null : "pm" })}>PM</button>
-                        <span className="spacer" />
-                        <span className="job-count">{list.length} {stageLabel}job{list.length === 1 ? "" : "s"}</span>
+                <div className="pipeline-actions">
+                    <div className="pipeline-heading">
+                        <h2>Pipeline</h2>
+                        <p className="fx-note">Click a posting for details. Drag to move it.</p>
                     </div>
-
-                    <div className="select-all">
-                        <Checkbox checked={allSelected} onChange={toggleAll} label="Select all jobs" />
-                        <span>{selected.size ? `${selected.size} selected` : "Select all"}</span>
-                        <span className="spacer" />
-                        <span className="hint-text">Use the stage dropdown to update each job.</span>
-                    </div>
-
-                    {list.length ? list.map(j => (
-                        <JobCard
-                            key={j.id} job={j} actions={actions} lowScoreThreshold={lowScoreThreshold}
-                            selected={selected.has(j.id)} onSelect={on => toggleOne(j.id, on)}
-                            scoring={actions.scoringId === j.id} onOpen={setDetailId}
-                        />
-                    )) : (
-                        <div className="board-empty">
-                            <h3 className="serif">Nothing here yet.</h3>
-                            <p>{emptyMessage}</p>
-                            <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>+ Add your first job</button>
+                    {moved && (
+                        <div className="moved-note" role="status">
+                            Moved to {stageMeta(moved.to).label} · <button type="button" onClick={undoMove}>Undo</button>
                         </div>
                     )}
+                    <button type="button" className="fx-btn lg" onClick={() => setWindowName("tools")}><Icon name="more" /> Feed tools</button>
+                    <Link to="/settings/board" className="fx-btn lg">Board settings</Link>
+                    <button type="button" className="fx-btn lg soft" onClick={() => { setChatJobId(selectedId); setWindowName("ai"); }}><Icon name="ai" /> Ask AI</button>
                 </div>
 
-                <FeedTools actions={actions} lowScoreThreshold={lowScoreThreshold} onAdd={() => setAdding(true)} />
+                {noColumns ? (
+                    <div className="pipeline-columns empty-columns">
+                        <h3>No columns to show</h3>
+                        <p className="fx-note">Show all columns to bring your pipeline back.</p>
+                        <ShowAllButton />
+                    </div>
+                ) : (
+                    <div className="pipeline-columns">
+                        {columns.map(s => {
+                            const over = drag.id && drag.over === s.key;
+                            return (
+                                <section
+                                    key={s.key} aria-label={`${s.label} column`}
+                                    className={"stage-column" + (over || justDropped === s.key ? " target" : "")}
+                                    onDragOver={e => { if (!drag.id) return; e.preventDefault(); e.dataTransfer.dropEffect = "move"; if (drag.over !== s.key) setDrag(d => ({ ...d, over: s.key })); }}
+                                    onDrop={dropOn(s.key)}
+                                >
+                                    <div className="stage-heading">
+                                        <span className="stage-dot" style={{ background: STAGE_COUNT_COLOR[s.key] }} />
+                                        <span className="stage-label">{s.label}</span>
+                                        <span className="stage-count" style={{ color: STAGE_COUNT_COLOR[s.key] }}>{totals[s.key]}</span>
+                                    </div>
+                                    <div className="posting-stack">
+                                        {over && drag.id && jobs.find(j => j.id === drag.id)?.status !== s.key && (
+                                            <div className="drop-target">
+                                                <div className="drop-here"><Icon name="arrow" size={14} /> Drop here</div>
+                                                <p>{totals[s.key]} job{totals[s.key] === 1 ? "" : "s"} in {s.label}</p>
+                                            </div>
+                                        )}
+                                        {s.list.map(j => (
+                                            <PostingCard
+                                                key={j.id} job={j} selected={selectedId === j.id} scoring={actions.scoringId === j.id} fields={prefs.cardFields}
+                                                onOpen={setSelectedId}
+                                                onDragStart={id => setTimeout(() => setDrag({ id, over: null }), 0)}
+                                                onDragEnd={endDrag}
+                                            />
+                                        ))}
+                                        {s.list.length === 0 && !over && (
+                                            <p className="stage-empty">{totals[s.key] ? "No matching postings" : "No postings"}</p>
+                                        )}
+                                    </div>
+                                </section>
+                            );
+                        })}
+                    </div>
+                )}
+
+                <p className="board-status">Showing {newShown} of {totals.new} new job{totals.new === 1 ? "" : "s"}</p>
             </div>
 
-            {(adding || editing) && <AddEditJobModal job={editing} onClose={() => { setAdding(false); setEditing(null); }} />}
+            {selected && (
+                <Inspector
+                    job={selected} actions={actions} lowScoreThreshold={lowScoreThreshold} explanations={prefs.ai.explanations}
+                    scoring={actions.scoringId === selected.id}
+                    onClose={() => setSelectedId(null)}
+                    onAsk={() => { setChatJobId(selected.id); setWindowName("ai"); }}
+                    onFullDetails={() => setDetailId(selected.id)}
+                />
+            )}
+
+            {windowName === "add" && <AddEditJobModal onClose={closeWindow} />}
+            {windowName === "tools" && <FeedToolsWindow actions={actions} lowScoreThreshold={lowScoreThreshold} onClose={closeWindow} />}
+            {windowName === "ai" && <AiChatWindow job={chatJob} onClose={closeWindow} />}
+            {editing && <AddEditJobModal job={editing} onClose={() => setEditing(null)} />}
             {detailId && <DetailsModal jobId={detailId} actions={actions} onEdit={setEditing} onClose={() => setDetailId(null)} />}
+        </div>
+    );
+}
+
+function ShowAllButton() {
+    const { showAllColumns } = usePrefs();
+    return <button type="button" className="fx-btn lg" onClick={showAllColumns}>Show all columns</button>;
+}
+
+/* "Sort postings" popover under the Sort button. */
+function SortMenu({ value, onPick, onClose }) {
+    useEffect(() => {
+        const onKey = e => { if (e.key === "Escape") onClose(); };
+        const onDown = e => { if (!e.target.closest(".sort-menu, .sort-anchor")) onClose(); };
+        document.addEventListener("keydown", onKey);
+        document.addEventListener("mousedown", onDown);
+        return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onDown); };
+    }, [onClose]);
+    return (
+        <div className="sort-menu" role="dialog" aria-label="Sort postings">
+            <div className="fx-row">
+                <div className="grow"><h3>Sort postings</h3><p className="fx-note">Sort cards within each column.</p></div>
+                <button type="button" className="fx-btn" onClick={onClose} aria-label="Close sort menu">×</button>
+            </div>
+            <hr className="fx-rule" />
+            {BOARD_SORTS.map(o => (
+                <button type="button" key={o.value} className="sort-option" aria-pressed={value === o.value} onClick={() => onPick(o.value)}>
+                    <span>{o.label}</span>{value === o.value && <span className="fx-badge">✓</span>}
+                </button>
+            ))}
         </div>
     );
 }

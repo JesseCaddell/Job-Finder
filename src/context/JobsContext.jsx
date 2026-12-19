@@ -70,7 +70,7 @@ export function JobsProvider({ children }) {
 
     return (
         <JobsContext.Provider value={{
-            jobs, setJobs, loaded, lowScoreThreshold, who: account?.name || "",
+            jobs, setJobs, loaded, lowScoreThreshold, setLowScoreThreshold, who: account?.name || "",
             saveJob, saveJobs, removeJob, removeJobs
         }}>
             {children}

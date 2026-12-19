@@ -76,13 +76,13 @@ export default function useJobActions() {
         }
     }, [account, who, saveJob, toast]);
 
-    const setStatus = useCallback(async (id, status) => {
+    // `silent` skips the toast for callers that announce the move themselves
+    // (the board's "Moved to … · Undo" notice).
+    const setStatus = useCallback(async (id, status, { silent = false } = {}) => {
         const j = find(id);
-        if (!j) return;
+        if (!j || j.status === status) return;
         await saveJob({ ...j, status, history: [...(j.history || []), { s: status, t: Date.now(), by: who }] });
-        // The board shows one stage at a time, so a status change can make the
-        // card vanish from view — say where it went.
-        toast(`Moved to ${stageMeta(status).label}`);
+        if (!silent) toast(`Moved to ${stageMeta(status).label}`);
     }, [who, saveJob, toast]);
 
     const toggleTrack = useCallback(async id => {
@@ -230,6 +230,28 @@ export default function useJobActions() {
         return removeMatchingTitles(kws.join(", "), title => kws.some(k => title.toLowerCase().includes(k)));
     }, [removeMatchingTitles, toast]);
 
+    // Feed tools' "Review matches": which untouched New jobs the chosen cleanup
+    // rules would archive. Pure — nothing changes until archiveMany runs.
+    const cleanupMatches = useCallback(({ low, senior, old, keyword }) => {
+        const kws = (keyword || "").split(",").map(k => k.trim().toLowerCase()).filter(Boolean);
+        const cutoff = Date.now() - OLD_POSTING_MS;
+        return jobsRef.current.filter(j => {
+            if (j.archived || isProtectedStatus(j)) return false;
+            const title = j.title || "";
+            return (low && j.fit != null && j.fit < lowScoreThreshold)
+                || (senior && /\b(sr\.?|senior)\b/i.test(title))
+                || (old && j.added < cutoff)
+                || (kws.length > 0 && kws.some(k => title.toLowerCase().includes(k)));
+        });
+    }, [lowScoreThreshold]);
+
+    const archiveMany = useCallback(async ids => {
+        const targets = jobsRef.current.filter(j => ids.includes(j.id) && !j.archived);
+        if (!targets.length) return;
+        await saveJobs(targets.map(j => ({ ...j, archived: true })));
+        toast(`Archived ${targets.length} job${targets.length === 1 ? "" : "s"}`);
+    }, [saveJobs, toast]);
+
     const archiveOldPostings = useCallback(async () => {
         const cutoff = Date.now() - OLD_POSTING_MS;
         const targets = jobsRef.current.filter(j => !j.archived && j.status === "new" && j.added < cutoff);
@@ -241,6 +263,7 @@ export default function useJobActions() {
     return {
         scoringId, scoreAll, scoreOne, draft, scoreWithNewResume,
         setStatus, toggleTrack, setArchived, restoreToNew, deleteArchived, deleteJob, calendar,
-        scoreAllUnscored, clearNewScores, restoreScores, removeLowScores, removeSeniorRoles, removeByTitleKeyword, archiveOldPostings
+        scoreAllUnscored, clearNewScores, restoreScores, removeLowScores, removeSeniorRoles, removeByTitleKeyword, archiveOldPostings,
+        cleanupMatches, archiveMany
     };
 }

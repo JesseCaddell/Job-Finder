@@ -1,19 +1,61 @@
-.settings { display: flex; align-items: flex-start; gap: 48px; padding: 40px 48px 48px; }
+/* Settings page — Figma "02 · Focus — AI settings" and "Board settings". */
+.settings-page { display: flex; flex-direction: column; gap: 14px; padding: 26px; }
+.settings-head { display: flex; align-items: center; gap: 8px; }
+.settings-head > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.settings-tabs { display: flex; gap: 6px; }
+.settings-tab { padding: 8px 12px; background: var(--surface); border: 1px solid var(--stroke); border-radius: var(--radius); font-size: 12px; font-weight: 600; line-height: 17px; color: var(--text); text-decoration: none; }
+.settings-tab:hover { border-color: var(--text-2); }
+.settings-tab.active { background: var(--accent-fill); border-color: transparent; color: var(--accent-fg); }
+.settings-panels { display: flex; align-items: flex-start; gap: 16px; }
+.settings-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.settings-col.side { flex: none; width: 365px; }
+.settings-col.side p { overflow-wrap: anywhere; }
+.setting-row { display: flex; align-items: center; gap: 12px; }
+.setting-row + .setting-row, .setting-divider { padding-top: 11px; border-top: 1px solid var(--stroke); }
+.setting-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.threshold-link { text-decoration: none; }
+.settings-autosave { font-size: 12px; color: var(--text-2); }
+.bs-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.bs-col-row { display: flex; align-items: center; gap: 9px; }
+.bs-col-row .name { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; line-height: 18px; color: var(--text); }
+.bs-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.bs-check { display: inline-flex; align-items: center; gap: 8px; padding: 7px 9px; background: var(--surface); border: 1px solid var(--stroke); border-radius: var(--radius); font-size: 12px; font-weight: 600; line-height: 17px; color: var(--text); }
+.bs-check .box { display: grid; place-items: center; width: 16px; height: 16px; background: var(--surface); border: 1px solid var(--stroke); border-radius: 4px; font-size: 9px; line-height: 12px; color: var(--accent-fg); }
+.bs-check[aria-pressed="true"] .box { background: var(--accent-fill); }
+.bs-check.hide { padding: 8px 9px; min-width: 71px; }
+.bs-grid { display: flex; align-items: flex-start; gap: 16px; }
+.density-title { font-size: 16px; font-weight: 600; line-height: 22px; color: var(--text); }
+.fx-btn.choice[aria-pressed="true"] { border-color: var(--stroke); }
+.scheme-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }
+.scheme { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px; background: var(--canvas); border: 1px solid var(--stroke); border-radius: 8px; text-align: left; }
+.scheme[aria-pressed="true"] { border-color: var(--accent-fg); box-shadow: 0 0 0 1px var(--accent-fg); }
+.scheme .top { display: flex; align-items: center; gap: 6px; width: 100%; font-size: 12px; font-weight: 600; line-height: 17px; color: var(--text); }
+.scheme .top span:first-child { flex: 1; min-width: 0; }
+.swatches { display: flex; gap: 4px; }
+.swatches i { width: 19px; height: 12px; border: 1px solid var(--stroke); border-radius: 3px; }
+.scheme small { font-size: 11px; line-height: 15px; color: var(--text-2); }
 
-/* ---- sidebar ---- */
-.settings-nav { flex: none; width: 220px; display: flex; flex-direction: column; gap: 28px; }
-.settings-nav-heading { display: flex; flex-direction: column; gap: 6px; }
-.settings-nav-heading h2 { font-size: 30px; font-weight: 400; line-height: 1.5; color: var(--ink); }
-.settings-nav-heading p { font-size: 13px; color: var(--ink-soft); }
-.settings-sections { display: flex; flex-direction: column; gap: 6px; }
-.settings-link {
-    display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: var(--radius);
-    font-size: 13px; color: var(--ink-soft); text-decoration: none;
-}
-.settings-link:hover { background: var(--chip); }
-.settings-link.active { background: var(--accent-tint); color: var(--accent-ink); font-weight: 600; }
-.settings-rule { width: 100%; height: 1px; margin: 0; border: none; background: var(--line); }
-.settings-privacy { display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--ink-soft); }
+/* palette editor */
+.palette-preview { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--canvas); border: 1px solid var(--stroke); border-radius: 8px; }
+.palette-sample { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 9px; background: var(--surface); border: 1px solid var(--stroke); border-radius: var(--radius-sm); }
+.palette-sample div { flex: 1; min-width: 0; }
+.palette-sample strong { display: block; font-size: 14px; line-height: 19px; color: var(--text); }
+.palette-sample span { font-size: 11px; line-height: 15px; color: var(--text-2); }
+.palette-sample .fit { padding: 6px; background: var(--recessed); border-radius: 5px; font-size: 11px; font-weight: 600; color: var(--accent-fg); }
+.palette-role { display: flex; align-items: center; gap: 10px; padding: 4px 0; border-top: 1px solid var(--stroke); }
+.palette-role .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.palette-role .info strong { font-size: 13px; line-height: 18px; color: var(--text); }
+.palette-role .info span { font-size: 11px; line-height: 15px; color: var(--text-2); }
+.palette-options { display: flex; gap: 6px; }
+.palette-option { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 65px; padding: 2px; }
+.palette-option i { width: 48px; height: 22px; border: 1px solid var(--stroke); border-radius: 5px; }
+.palette-option[aria-pressed="true"] i { border: 2px solid var(--accent-fg); }
+.palette-option span { font-size: 9px; font-weight: 600; line-height: 12px; color: var(--text-2); }
+.palette-current { display: flex; align-items: center; gap: 6px; width: 82px; font-size: 11px; font-weight: 600; color: var(--text); cursor: pointer; }
+.palette-current input[type="color"] { width: 22px; height: 22px; padding: 0; border: 1px solid var(--stroke); border-radius: 4px; background: none; cursor: pointer; }
+.palette-current input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+.palette-current input[type="color"]::-webkit-color-swatch { border: none; border-radius: 2px; }
+.palette-current input[type="color"]::-moz-color-swatch { border: none; border-radius: 2px; }
 
 /* ---- content column ---- */
 .settings-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
@@ -58,7 +100,7 @@
 
 /* ---- local-mode team ---- */
 .member-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 13px; }
-.member-row .avatar { background: var(--ink); color: #fff; width: 28px; height: 28px; font-size: 11px; }
+.member-row .avatar { background: var(--ink); color: var(--surface); width: 28px; height: 28px; font-size: 11px; }
 .member-row span.name { flex: 1; }
 .member-add { display: flex; gap: 8px; }
 .member-add .input { flex: 1; }
@@ -105,3 +147,17 @@
 .feed-sources { flex: 1; display: flex; flex-direction: column; gap: 12px; font-size: 12px; color: var(--ink-soft); }
 .source-tags { display: flex; gap: 8px; }
 .autosave-note { font-size: 12px; color: var(--ink-soft); }
+
+/* ---- Search profile, Feed preferences and Keywords pages ----
+   Their cards, buttons and fields predate the Focus design; these rules give
+   them the Focus card, serif heading and field styling. */
+.settings-narrow { max-width: 960px; }
+.settings-content .card { gap: 11px; padding: 16px; border-radius: var(--radius); }
+.settings-content .card-intro h2 { font-family: var(--font-serif); font-size: 18px; font-weight: 400; line-height: 25px; }
+.settings-content .card-intro p { font-size: 12px; line-height: 17px; }
+.settings-content .btn, .settings-content .btn-sm { height: auto; padding: 8px 11px; gap: 7px; font-size: 12px; line-height: 17px; border-radius: var(--radius); }
+.settings-content .input { min-height: 0; padding: 9px; background: var(--canvas); border-radius: var(--radius); }
+.settings-content .input input, .settings-content .plain-select { font-size: 13px; line-height: 18px; }
+.settings-content .field label { font-size: 12px; line-height: 17px; }
+.settings-content .notice { padding: 11px 14px; font-size: 12px; line-height: 17px; border-radius: var(--radius); }
+.settings-content .textarea { background: var(--canvas); border-radius: var(--radius); font-size: 13px; }

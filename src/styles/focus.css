@@ -1,0 +1,82 @@
+/* Building blocks for the Focus design (Board, Archive, Settings, windows).
+   Class names are prefixed fx- so they never collide with the older .btn/.input. */
+
+.icon {
+    display: inline-block; flex: none; background-color: currentColor;
+    -webkit-mask: var(--icon) center / 100% 100% no-repeat; mask: var(--icon) center / 100% 100% no-repeat;
+}
+
+/* A line icon that turns while work is running (feed pull, AI scoring). Green
+   follows the scheme's "offer" color. Reduced-motion users get it still (base.css). */
+.icon.spin { color: var(--offer-text); animation: icon-spin 1.8s linear infinite; }
+@keyframes icon-spin { to { transform: rotate(360deg); } }
+
+/* ---- buttons ---- */
+.fx-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 11px;
+    background: var(--surface); border: 1px solid var(--stroke); border-radius: var(--radius);
+    font-size: 12px; font-weight: 600; line-height: 17px; color: var(--text); white-space: nowrap; text-decoration: none;
+}
+.fx-btn:hover:not(:disabled) { border-color: var(--text-2); }
+.fx-btn:disabled { opacity: .55; cursor: not-allowed; }
+.fx-btn:focus-visible, .fx-card-btn:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+.fx-btn.lg { padding: 9px 11px; }
+.fx-btn.primary { background: var(--action); border-color: var(--action); color: var(--on-action); }
+.fx-btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+.fx-btn.soft { background: var(--accent-fill); border-color: transparent; color: var(--accent-fg); }
+.fx-btn.on { background: var(--accent-fill); border-color: var(--accent-fg); color: var(--accent-fg); }
+.fx-btn.danger { color: var(--denied-text); }
+.fx-btn.wide { width: 100%; }
+.fx-badge { padding: 2px 5px; border-radius: 4px; background: var(--accent-fill); color: var(--accent-fg); font-size: 11px; font-weight: 600; line-height: 15px; }
+
+/* ---- fields ---- */
+.fx-field { display: flex; flex-direction: column; gap: 4px; }
+.fx-field > label, .fx-label { font-size: 12px; font-weight: 600; line-height: 17px; color: var(--text); }
+.fx-input, .fx-textarea, .fx-select {
+    width: 100%; padding: 9px; background: var(--canvas); border: 1px solid var(--stroke); border-radius: var(--radius);
+    font-size: 13px; line-height: 18px; color: var(--text); outline: none;
+}
+.fx-input::placeholder, .fx-textarea::placeholder { color: var(--text-2); }
+.fx-input:focus, .fx-textarea:focus, .fx-select:focus { border-color: var(--action); }
+.fx-textarea { resize: vertical; min-height: 84px; }
+.fx-rule { width: 100%; height: 1px; margin: 0; border: none; background: var(--stroke); flex: none; }
+.fx-note { font-size: 12px; line-height: 17px; color: var(--text-2); }
+.fx-note.err { color: var(--denied-text); }
+.fx-check { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 17px; color: var(--text-2); }
+
+/* ---- cards and headings ---- */
+.fx-card { display: flex; flex-direction: column; gap: 11px; padding: 16px; background: var(--surface); border: 1px solid var(--stroke); border-radius: var(--radius); }
+.fx-card.lg { padding: 17px; border-radius: var(--radius-lg); }
+.fx-card h2, .fx-card h3 { font-family: var(--font-serif); font-size: 18px; font-weight: 400; line-height: 25px; color: var(--text); }
+.fx-title { font-family: var(--font-serif); font-size: 39px; font-weight: 400; line-height: 45px; color: var(--text); }
+.fx-subtitle { font-size: 13px; line-height: 18px; color: var(--text-2); }
+.fx-row { display: flex; align-items: center; gap: 12px; }
+.fx-row > .grow { flex: 1; min-width: 0; }
+.fx-row-title { font-size: 13px; font-weight: 600; line-height: 18px; color: var(--text); }
+.fx-row-desc { font-size: 12px; line-height: 17px; color: var(--text-2); }
+.fx-spacer { flex: 1; }
+
+/* ---- on/off switch button from the design: "✓ On" / "○ Off" ---- */
+.fx-toggle { min-width: 62px; }
+.fx-toggle[aria-pressed="true"] { background: var(--accent-fill); border-color: transparent; color: var(--accent-fg); }
+
+/* ---- tags ---- */
+.fx-tag { display: inline-flex; align-items: center; padding: 3px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; line-height: 15px; white-space: nowrap; }
+.fx-tag.dev { background: var(--dev-fill); color: var(--dev-text); }
+.fx-tag.pm { background: var(--pm-fill); color: var(--pm-text); }
+.fx-tag.unsure { background: var(--recessed); color: var(--text-2); }
+.fx-tag.hybrid { background: var(--hybrid-fill); color: var(--hybrid-text); }
+.fx-tag.plain.hybrid { background: var(--hybrid-fill); color: var(--hybrid-text); }
+.fx-tag.fit { background: var(--accent-fill); color: var(--accent-fg); }
+.fx-tag.review { background: var(--review-fill); color: var(--review-text); }
+.fx-tag.plain { background: var(--accent-fill); color: var(--accent-fg); padding: 8px 11px; border-radius: var(--radius); font-size: 12px; line-height: 17px; }
+.fx-tag.plain.dev { background: var(--dev-fill); color: var(--dev-text); }
+
+/* ---- small helpers ---- */
+.fx-self-start { align-self: flex-start; }
+.fx-link { align-self: flex-start; font-size: 12px; font-weight: 600; color: var(--accent-fg); }
+.fx-link:hover { text-decoration: underline; }
+.fx-review { display: flex; flex-direction: column; gap: 8px; padding: 11px; background: var(--recessed); border-radius: var(--radius); }
+.fx-review ul { margin: 0; padding-left: 18px; font-size: 12px; line-height: 17px; color: var(--text-2); }
+button.fx-tag { border: none; cursor: pointer; }
+.fx-select { appearance: auto; }

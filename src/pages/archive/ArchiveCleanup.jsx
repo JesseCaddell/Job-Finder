@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { ListFilter, TriangleAlert } from "lucide-react";
 import { isProtectedStatus } from "../../lib/stages.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -28,35 +27,26 @@ export default function ArchiveCleanup({ archivedJobs, onReview }) {
 
     return (
         <aside className="archive-side">
-            <section className="card cleanup">
-                <div className="card-intro">
-                    <h2>Archive cleanup</h2>
-                    <p>Review a smaller set before deleting anything.</p>
-                </div>
-                <div className="field">
+            <section className="fx-card">
+                <h2>Archive cleanup</h2>
+                <p className="fx-note">Review matches before deleting anything.</p>
+                <div className="fx-field">
                     <label htmlFor="scored-under">Scored under</label>
-                    <div className="input">
-                        <input id="scored-under" type="number" min="0" max="100" value={under} onChange={e => setUnder(e.target.value)} />
-                        <span className="input-suffix">/ 100</span>
-                    </div>
+                    <input id="scored-under" className="fx-input" type="number" min="0" max="100" value={under} onChange={e => setUnder(e.target.value)} />
                 </div>
-                <div className="field">
+                <div className="fx-field">
                     <label htmlFor="date-added">Date added</label>
-                    <div className="input">
-                        <select id="date-added" className="plain-select" value={age} onChange={e => setAge(e.target.value)}>
-                            {AGE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                        </select>
-                    </div>
+                    <select id="date-added" className="fx-input" value={age} onChange={e => setAge(e.target.value)}>
+                        {AGE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
                 </div>
-                <button type="button" className="btn btn-outline" onClick={review}><ListFilter size={16} /> Review matching jobs</button>
-                <hr />
-                <p className="cleanup-note">Cleanup only affects Archive. Matching jobs are selected for review, not automatically deleted.</p>
+                <button type="button" className="fx-btn primary fx-self-start" onClick={review}>Review matching jobs</button>
+                <p className="fx-note">Matching jobs are selected for review, not automatically deleted.</p>
             </section>
 
-            <section className="permanent">
-                <TriangleAlert size={18} />
-                <strong>Permanent means permanent.</strong>
-                <p>Deleting removes a job from this shared board for both members. A confirmation is required.</p>
+            <section className="fx-card">
+                <h2>Restore or delete</h2>
+                <p className="fx-note">Restore sends a posting to New. Permanent deletion removes it for both board members and requires confirmation.</p>
             </section>
         </aside>
     );

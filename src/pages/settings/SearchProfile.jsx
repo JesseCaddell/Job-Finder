@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { LogOut, Sparkles } from "lucide-react";
 import { useApp } from "../../context/AppContext.jsx";
+import { useJobs } from "../../context/JobsContext.jsx";
 import { useToast } from "../../components/Toast.jsx";
 import { loadSettings, saveSettings, clearLocalState, getLocalState, saveLocalState } from "../../lib/data.js";
 import { DEFAULT_LOW_SCORE_THRESHOLD } from "../../lib/defaults.js";
@@ -12,6 +13,7 @@ import LocalTeamCard from "./LocalTeamCard.jsx";
 export default function SearchProfile() {
     const { sharedMode } = useApp();
     const toast = useToast();
+    const { setLowScoreThreshold } = useJobs();
     const [settings, setSettings] = useState(null);
     const [threshold, setThreshold] = useState("");
     const [passcode, setPasscode] = useState("");   // local mode only
@@ -36,6 +38,7 @@ export default function SearchProfile() {
         const low_score_threshold = Math.max(0, Math.min(100, parseInt(threshold) || DEFAULT_LOW_SCORE_THRESHOLD));
         await persist({ low_score_threshold });
         setThreshold(String(low_score_threshold));
+        setLowScoreThreshold(low_score_threshold);   // the board keeps its own copy
         if (!sharedMode && passcode.trim()) {
             getLocalState().code = passcode.trim();
             saveLocalState();
@@ -59,11 +62,6 @@ export default function SearchProfile() {
 
     return (
         <>
-            <div className="page-heading">
-                <p className="eyebrow">YOUR WORKSPACE</p>
-                <h1>A clearer picture of you.</h1>
-                <p>Give AI the right context to find a more useful fit.</p>
-            </div>
 
             <div className="notice">
                 <Sparkles size={18} />

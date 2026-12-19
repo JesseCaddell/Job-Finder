@@ -1,8 +1,25 @@
 # Session State
 
-Last updated: 2026-10-22. Latest commit on `master`: `da53eed` (PR #12 merged).
+Last updated: 2026-12-18. Branch `feat/focus-board-redesign` holds the "02 · Focus" rework (see the next section); `main` still has the 2026-10 redesign below.
 
-## Done this session: Figma redesign, migrated to Vite + React
+## Done this session: "02 · Focus" rework (branch `feat/focus-board-redesign`)
+
+Built from the Figma frames named "02 · Focus …" in file `5jZcNS6G9q8midRJa0I3Q0` (Board `19:572`, AI settings `19:3215`, Archive `19:3347`, Board settings `30:15`, popovers `19:3447`, `19:3473`, `19:3511`, `19:3540`, sort `34:143`, custom palette `33:40`, color schemes `32:25`, `32:251`, `32:477`).
+
+- **Shell:** the top nav became a collapsible workspace sidebar (`src/components/AppShell.jsx`). `JobsProvider` now wraps the whole shell and loads once per session, so writes that used to rely on a remount go through `JobsContext` (the low-score threshold and the Feed preferences pull do).
+- **Tokens and color schemes:** `src/styles/tokens.css` holds the Focus tokens (Focus Light, Midnight, Parchment, Sea Glass, Custom) selected by `data-theme` on `<html>`. The old variable names (`--ink`, `--accent`, …) are aliases, so screens not redrawn still follow the scheme. Building blocks are in `src/styles/focus.css` (`fx-` classes), `Icon` (SVGs from `src/assets/icons/` drawn as masks), `FocusWindow` and `Toggle`.
+- **Preferences:** `src/lib/preferences.js` and `PreferencesContext` keep display and AI preferences per browser (localStorage key `pipeline_prefs`): theme and custom palette, sidebar state, hidden columns, density, card fields, AI toggles. They never change what the other board member sees.
+- **Board:** five columns with native drag and drop and an Undo notice, posting cards, a right-hand inspector, and Feed tools, Add job, Sort and AI assistant windows. Added to the design: a Move to menu, Open posting and Full details in the inspector (keyboard stage changes, history, edit, delete); the applied-count badge; a spinning green refresh/AI icon while a feed pull or scoring runs; light-orange tag for PM/DEV hybrids.
+- **Archive:** restyled with the same filters, selection, restore and delete logic.
+- **Settings:** tabs for Workspace settings (AI toggles plus summaries), Search profile & resumes, Feed preferences and Board settings (hide columns, card density and fields, sidebar memory, color schemes, custom palette with a color picker). The profile and feed pages kept their content; they only got Focus cards and headings.
+- **Dialogs:** Details and Edit job now use the Focus window; `src/components/legacy/` is gone.
+- **AI assistant:** the window, AI settings and the `netlify/functions/ask-ai.js` function exist but are untested against the real API. Tracked in GitHub issue #22.
+
+Decisions made with the user (kept over the mock): "Archive posting" only below the low-score threshold; no column cap (the footer reads "Showing N of N new jobs"); added-by name on every card; scoring stays manual (auto-score defaults Off and still asks first); sharing is read-only with no invite button; the design's Filters button and salary line are left out (no filters, no salary field).
+
+Verified: every screen in local mode in headless Edge (clean profile) and the Board and Search profile pages in Chrome, including all four schemes. Not verified: Pull feed, scoring and shared mode against real Supabase and the Netlify functions, and a real-mouse drag.
+
+## Earlier: Figma redesign, migrated to Vite + React
 
 The single-file `index.html` app was replaced by a Vite 5 + React 18 + React Router app (plain JS), built page by page from the Figma file `5jZcNS6G9q8midRJa0I3Q0`. Six stacked PRs, all merged (#7 to #12):
 
@@ -33,10 +50,13 @@ Not verified: Pull feed and scoring through the Netlify functions, realtime betw
 1. **Board sharing and invites.** Settings: Board sharing page (Figma frame `5:8271`). One primary user, everyone else a guest. Needs a Netlify function that invites by email with the Supabase service key, new SQL for roles (put it in `docs/user_commands.md`), the Invite email template change (also in `docs/user_commands.md`), and the "Shared board" chip.
 2. **Account menu.** Account management behind the avatar dropdown (it only has Sign out today). Needs a design first.
 3. **Local-mode redesign.** New local login and local settings variants. Local "Clear all data" stays local-only.
-4. **Designs for the undesigned screens.** Add/Edit job, Details, and confirm dialogs (all keep the old look via `lg-` CSS in `src/components/legacy/`), plus forgot password, set password, accept invite and local sign-in.
+4. **Designs for the undesigned screens.** Search profile & resumes (the Figma frames only show a summary card; a two-column layout was tried and rejected, so the page stays one column until it is designed), Feed preferences and the full allowlist page, confirm dialogs (still `window.confirm`), plus forgot password, set password, accept invite and local sign-in (they pick up the blue accent only through the token aliases).
 5. **Mobile layouts.** No mock exists yet; none of the pages are tuned below desktop width.
 
 ## Still open
+
+- **Focus rework to confirm:** auto-score after a pull is Off by default; Login and the auth pages were not redrawn.
+- **Branch history:** the first two Focus commits only run together with the third (the shell needs the jobs provider added in `App.jsx`).
 
 - **Feed sources: one source of truth? (decide later.)** Feed companies live in two places: the Netlify env vars `GREENHOUSE_BOARDS`, `LEVER_COMPANIES`, `ASHBY_COMPANIES` (the base) and Supabase `settings.feed_sources` (companies added from Add a job). `fetch-jobs.js` merges and de-duplicates them. To unify: copy the three env lists into `feed_sources`, confirm Pull feed returns the same companies, then delete the env vars. Until then, removing a migrated company in Settings would do nothing, since the env var still pulls it.
 - **Paste-a-link import** (`parse-job` function, Add a job dialog) is built but the page-plus-AI route (non-Greenhouse/Lever/Ashby sites) and the dialog itself are not yet tested in a browser.

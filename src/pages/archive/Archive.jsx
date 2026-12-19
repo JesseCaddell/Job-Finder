@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ChevronDown, RotateCcw, Search, Trash2 } from "lucide-react";
+import { Search } from "lucide-react";
 import Checkbox from "../../components/Checkbox.jsx";
 import { useToast } from "../../components/Toast.jsx";
 import { useJobs } from "../../context/JobsContext.jsx";
@@ -45,12 +45,9 @@ const matchesFit = (j, fit) => {
 
 function FilterSelect({ value, onChange, options, label }) {
     return (
-        <span className="select-wrap">
-            <select value={value} onChange={e => onChange(e.target.value)} aria-label={label}>
-                {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
-            <ChevronDown size={16} />
-        </span>
+        <select className="fx-btn lg archive-select" value={value} onChange={e => onChange(e.target.value)} aria-label={label}>
+            {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
     );
 }
 
@@ -106,80 +103,61 @@ export default function Archive() {
     const count = archived.length;
 
     return (
-        <div className="board archive page-centered">
-            <div className="board-heading">
-                <div className="page-heading">
-                    <p className="eyebrow">KEPT, NOT GONE</p>
-                    <h1>Room to reconsider.</h1>
-                    <p>{count} archived job{count === 1 ? "" : "s"}. Removed postings stay here until you restore or permanently delete them.</p>
+        <div className="archive-page">
+            <header className="archive-header">
+                <div>
+                    <h1 className="fx-title">Archive</h1>
+                    <p className="fx-subtitle">{count} archived job{count === 1 ? "" : "s"}</p>
                 </div>
-                <Link to="/board" className="btn btn-outline"><ArrowLeft size={16} /> Back to board</Link>
-            </div>
+                <Link to="/board" className="fx-btn lg">Back to board</Link>
+            </header>
 
-            <div className="notice">
-                <p>Archive is separate from Denied. Restore a posting to New, or permanently delete it when you’re sure.</p>
-            </div>
-
-            <div className="feed-workspace">
-                <div className="feed-main">
-                    <div className="feed-search">
-                        <div className="input">
-                            <Search size={16} className="input-icon" />
+            <div className="archive-panels">
+                <div className="archive-results">
+                    <div className="archive-filters">
+                        <label className="board-search archive-search">
+                            <Search size={16} />
                             <input
                                 value={filter.q} onChange={e => patch({ q: e.target.value })}
-                                placeholder="Search by title, company, location..." aria-label="Search archived jobs"
+                                placeholder="Search by title, company, location…" aria-label="Search archived jobs"
                             />
-                        </div>
-                        <span className="select-wrap sort">
-                            <select value={filter.sort} onChange={e => patch({ sort: e.target.value })} aria-label="Sort archived jobs">
-                                {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                            </select>
-                            <ChevronDown size={16} />
-                        </span>
-                    </div>
-
-                    <div className="tag-filters">
+                        </label>
+                        <FilterSelect value={filter.sort} onChange={sort => patch({ sort })} options={SORT_OPTIONS} label="Sort archived jobs" />
                         <FilterSelect value={filter.tagFilter} onChange={tagFilter => patch({ tagFilter })} options={tagOptions} label="Filter by tag" />
                         <FilterSelect value={filter.age} onChange={age => patch({ age })} options={AGE_FILTERS} label="Filter by date added" />
                         <FilterSelect value={filter.fit} onChange={fit => patch({ fit })} options={FIT_FILTERS} label="Filter by fit score" />
-                        <span className="spacer" />
-                        <span className="job-count">{list.length} matching posting{list.length === 1 ? "" : "s"}</span>
                     </div>
 
-                    {selected.size > 0 ? (
-                        <div className="bulk-bar" role="toolbar" aria-label="Selected archived jobs">
+                    <section className="fx-card archive-card-list">
+                        <h2>{list.length} matching posting{list.length === 1 ? "" : "s"}</h2>
+                        <div className="bulk-actions" role="toolbar" aria-label="Selected archived jobs">
                             <Checkbox checked={allSelected} onChange={toggleAll} label="Select all archived jobs" />
-                            <strong>{selected.size} selected</strong>
-                            <span className="spacer" />
-                            <button type="button" className="btn btn-outline btn-sm" onClick={restoreSelected}><RotateCcw size={16} /> Restore to New</button>
-                            <button type="button" className="btn btn-danger btn-sm" onClick={deleteSelected}><Trash2 size={16} /> Delete selected…</button>
+                            <span className="bulk-count">{selected.size ? `${selected.size} selected` : "Select all"}</span>
+                            <span className="fx-spacer" />
+                            <button type="button" className="fx-btn soft" onClick={restoreSelected} disabled={!selected.size}>Restore to New</button>
+                            <button type="button" className="fx-btn" onClick={deleteSelected} disabled={!selected.size}>Delete selected…</button>
                         </div>
-                    ) : (
-                        <div className="select-all">
-                            <Checkbox checked={false} onChange={toggleAll} label="Select all archived jobs" />
-                            <span>Select all</span>
-                        </div>
-                    )}
+                        <hr className="fx-rule" />
 
-                    {list.length ? list.map(j => (
-                        <ArchivedJobCard
-                            key={j.id} job={j} actions={actions}
-                            selected={selected.has(j.id)} onSelect={on => toggleOne(j.id, on)} onOpen={setDetailId}
-                        />
-                    )) : (
-                        <div className="board-empty">
-                            <h3 className="serif">{count ? "No matches." : "Nothing archived."}</h3>
-                            <p>{count ? "No archived jobs match these filters." : "Jobs you remove from the board land here."}</p>
-                        </div>
-                    )}
+                        {list.length ? list.map(j => (
+                            <ArchivedJobCard
+                                key={j.id} job={j} actions={actions}
+                                selected={selected.has(j.id)} onSelect={on => toggleOne(j.id, on)} onOpen={setDetailId}
+                            />
+                        )) : (
+                            <div className="archive-empty">
+                                <h3>{count ? "No matches." : "Nothing archived."}</h3>
+                                <p className="fx-note">{count ? "No archived jobs match these filters." : "Jobs you remove from the board land here."}</p>
+                            </div>
+                        )}
 
-                    <div className="result-summary">
-                        <span>
-                            {filter.q ? `${list.length} result${list.length === 1 ? "" : "s"} for “${filter.q}” in ` : filtered ? `${list.length} of ` : ""}
-                            {count} archived job{count === 1 ? "" : "s"}
-                        </span>
-                        {filtered && <button type="button" className="text-link" onClick={() => setFilter(FRESH_FILTER)}>Clear search</button>}
-                    </div>
+                        {filtered && (
+                            <div className="result-summary">
+                                <span>{list.length} of {count} archived job{count === 1 ? "" : "s"}</span>
+                                <button type="button" className="fx-link" onClick={() => setFilter(FRESH_FILTER)}>Clear search</button>
+                            </div>
+                        )}
+                    </section>
                 </div>
 
                 <ArchiveCleanup archivedJobs={archived} onReview={review} />

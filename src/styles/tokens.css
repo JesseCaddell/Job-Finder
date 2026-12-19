@@ -1,32 +1,99 @@
-/* Design tokens from the Figma redesign (Job Finder file). */
+/* Design tokens from the Figma "02 · Focus" frames (Job Finder file).
+   The Focus variables below are what the design names; the older names
+   (--bg, --ink, --accent …) are aliases so screens that have not been redone
+   follow the active color scheme too. Schemes switch with [data-theme] on
+   <html>; the Custom scheme sets the five --custom-* values inline. */
 :root {
-    --bg: #f6f4ef;
+    /* Focus Light (default) */
+    --canvas: #f5f7fb;
     --surface: #ffffff;
-    --surface-warm: #eeeae1;
-    --ink: #202b3c;
-    --ink-soft: #707780;
-    --line: #e2e1dc;
-    --line-strong: #c5c8cb;
-    --chip: #eeece6;
+    --recessed: #eaeff6;
+    --text: #162236;
+    --text-2: #52647a;
+    --stroke: #dce3ed;
+    --action: #194ad4;
+    --on-action: #ffffff;
+    --accent-fg: #194ad4;
+    --accent-fill: #dfe8ff;
+    --dev-text: #315bbb;
+    --dev-fill: #e4edff;
+    --pm-text: #6745a0;
+    --pm-fill: #eee7fa;
+    --review-text: #956019;
+    --review-fill: #fff0d3;
+    --offer-text: #39764b;
+    --denied-text: #a44942;
+    --hybrid-text: #a4501d;
+    --hybrid-fill: #ffe6d2;
 
-    --accent: #c8751b;
-    --accent-ink: #945114;
-    --accent-tint: #fcf0dd;
-
-    --blue: #426b93;
-    --blue-tint: #ecf1f7;
-    --purple: #786498;
-    --purple-tint: #f1edf6;
-    --green: #39735c;
-    --green-tint: #eaf3ed;
-    --red: #a34e47;
-    --red-tint: #faeeeb;
-    --red-line: #e5c7c2;
+    --density-card-padding: 8px;
+    --density-card-gap: 7px;
+    --density-between-cards: 8px;
 
     --font-serif: "Lora", Georgia, serif;
     --font-sans: "Inter", system-ui, sans-serif;
 
     --radius-sm: 6px;
-    --radius: 8px;
+    --radius: 7px;
     --radius-lg: 12px;
+
+    /* aliases for the earlier token names */
+    --bg: var(--canvas);
+    --surface-warm: var(--recessed);
+    --ink: var(--text);
+    --ink-soft: var(--text-2);
+    --ink-faint: var(--text-2);
+    --line: var(--stroke);
+    --line-soft: var(--stroke);
+    --line-strong: color-mix(in srgb, var(--stroke) 70%, var(--text-2));
+    --chip: var(--recessed);
+    --card: var(--surface);
+    --accent: var(--action);
+    --accent-ink: var(--accent-fg);
+    --accent-press: var(--accent-fg);
+    --accent-tint: var(--accent-fill);
+    --blue: var(--dev-text);
+    --blue-tint: var(--dev-fill);
+    --purple: var(--pm-text);
+    --purple-tint: var(--pm-fill);
+    --green: var(--offer-text);
+    --green-tint: color-mix(in srgb, var(--offer-text) 14%, var(--surface));
+    --red: var(--denied-text);
+    --denied: var(--denied-text);
+    --red-tint: color-mix(in srgb, var(--denied-text) 12%, var(--surface));
+    --red-line: color-mix(in srgb, var(--denied-text) 35%, var(--surface));
+}
+
+:root[data-theme="midnight"] {
+    --canvas: #101522; --surface: #192233; --recessed: #212c40;
+    --text: #ebf1fc; --text-2: #b0bfd6; --stroke: #36465f;
+    --action: #aab9ff; --on-action: #141d3b; --accent-fg: #b5c4ff; --accent-fill: #293a66;
+    --dev-text: #b6d0ff; --dev-fill: #233958; --pm-text: #d9c5ff; --pm-fill: #392c56;
+    --review-text: #f9d28a; --review-fill: #44351f; --offer-text: #a3dabd; --denied-text: #f5ada9;
+    --hybrid-text: #ffc79c; --hybrid-fill: #4a2f1f;
+    color-scheme: dark;
+}
+
+:root[data-theme="parchment"] {
+    --canvas: #f7f1e7; --surface: #fffbf4; --recessed: #efe5d7;
+    --text: #2f2520; --text-2: #68574b; --stroke: #dfd0be;
+    --action: #93402c; --on-action: #ffffff; --accent-fg: #93402c; --accent-fill: #f5ded1;
+    --review-text: #885516;
+}
+
+:root[data-theme="sea-glass"] {
+    --canvas: #eef6f3; --surface: #fcfffe; --recessed: #e1eee9;
+    --text: #14322c; --text-2: #416259; --stroke: #cfdcd7;
+    --action: #0f6c61; --on-action: #ffffff; --accent-fg: #13685f; --accent-fill: #d4efe8;
+    --review-text: #885516;
+}
+
+/* Custom: five chosen colors; the rest derive from them. */
+:root[data-theme="custom"] {
+    --canvas: var(--custom-background); --surface: var(--custom-surface); --recessed: var(--custom-columns);
+    --text: var(--custom-text); --action: var(--custom-accent); --accent-fg: var(--custom-accent);
+    --on-action: #ffffff;
+    --text-2: color-mix(in srgb, var(--custom-text) 72%, var(--custom-surface));
+    --stroke: color-mix(in srgb, var(--custom-text) 16%, var(--custom-surface));
+    --accent-fill: color-mix(in srgb, var(--custom-accent) 16%, var(--custom-surface));
 }
