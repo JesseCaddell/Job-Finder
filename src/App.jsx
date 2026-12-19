@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { useApp } from "./context/AppContext.jsx";
 import { LOCAL_LOGIN_PATH } from "./lib/session.js";
 import AppShell from "./components/AppShell.jsx";
@@ -14,6 +14,8 @@ import SettingsLayout from "./pages/settings/SettingsLayout.jsx";
 import SearchProfile from "./pages/settings/SearchProfile.jsx";
 import FeedPreferences from "./pages/settings/FeedPreferences.jsx";
 import KeywordsPage from "./pages/settings/KeywordsPage.jsx";
+import WorkspaceSettings from "./pages/settings/WorkspaceSettings.jsx";
+import BoardSettings from "./pages/settings/BoardSettings.jsx";
 
 /* "/" decides where a visitor belongs: signed-in visitors to the board,
    signed-out visitors to the sign-in page for the current mode. */
@@ -32,13 +34,12 @@ export default function App() {
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<SetPassword variant="reset" />} />
             <Route path="/accept-invite" element={<SetPassword variant="invite" />} />
-            <Route element={<RequireAuth><AppShell /></RequireAuth>}>
-                <Route element={<JobsProvider><Outlet /></JobsProvider>}>
-                    <Route path="/board" element={<Board />} />
-                    <Route path="/archive" element={<Archive />} />
-                </Route>
+            <Route element={<RequireAuth><JobsProvider><AppShell /></JobsProvider></RequireAuth>}>
+                <Route path="/board" element={<Board />} />
+                <Route path="/archive" element={<Archive />} />
                 <Route path="/settings" element={<SettingsLayout />}>
-                    <Route index element={<Navigate to="profile" replace />} />
+                    <Route index element={<WorkspaceSettings />} />
+                    <Route path="board" element={<BoardSettings />} />
                     <Route path="profile" element={<SearchProfile />} />
                     <Route path="feed" element={<FeedPreferences />} />
                     <Route path="feed/keywords" element={<KeywordsPage />} />

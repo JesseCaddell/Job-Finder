@@ -1,35 +1,29 @@
-import { NavLink, Outlet } from "react-router-dom";
-import { LockKeyhole, SlidersHorizontal, UserRound } from "lucide-react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import "./settings.css";
 
-/* Sections shown in the sidebar. Each later settings page adds itself here. */
-const SECTIONS = [
-    { to: "/settings/profile", label: "Search profile & resumes", icon: UserRound },
-    { to: "/settings/feed", label: "Feed preferences", icon: SlidersHorizontal }
-];
-
+/* Settings frame from the Focus design: a heading, a Workspace / Board tab
+   pair, and the page below. The search profile, feed and keyword pages sit
+   under "Workspace settings" and are reached from its summary cards. */
 export default function SettingsLayout() {
+    const board = useLocation().pathname.startsWith("/settings/board");
+    const workspaceIndex = useLocation().pathname.replace(/\/$/, "") === "/settings";
+
     return (
-        <div className="settings page-centered">
-            <aside className="settings-nav">
-                <div className="settings-nav-heading">
-                    <h2 className="serif">Settings</h2>
-                    <p>Make the feed work for you.</p>
+        <div className="settings-page">
+            <header className="settings-head">
+                <div>
+                    <h1 className="fx-title">{board ? "Board settings" : "Settings"}</h1>
+                    <p className="fx-subtitle">{board ? "Control which pipeline columns appear on your board." : "AI, search profile, feed, and board access"}</p>
                 </div>
-                <nav className="settings-sections" aria-label="Settings sections">
-                    {SECTIONS.map(({ to, label, icon: Icon }) => (
-                        <NavLink key={to} to={to} className={({ isActive }) => "settings-link" + (isActive ? " active" : "")}>
-                            <Icon size={17} /> <span>{label}</span>
-                        </NavLink>
-                    ))}
-                </nav>
-                <hr className="settings-rule" />
-                <div className="settings-privacy">
-                    <LockKeyhole size={18} />
-                    <p>Your profile and resumes guide AI scoring. Your board keeps the search organized.</p>
-                </div>
-            </aside>
-            <div className="settings-content">
+                {board
+                    ? <Link to="/board" className="fx-btn primary">Back to board</Link>
+                    : !workspaceIndex && <Link to="/settings" className="fx-btn">Back to workspace settings</Link>}
+            </header>
+            <nav className="settings-tabs" aria-label="Settings sections">
+                <NavLink to="/settings" end={false} className={() => "settings-tab" + (board ? "" : " active")}>Workspace settings</NavLink>
+                <NavLink to="/settings/board" className={({ isActive }) => "settings-tab" + (isActive ? " active" : "")}>Board settings</NavLink>
+            </nav>
+            <div className={"settings-content" + (board || workspaceIndex ? "" : " page-centered")}>
                 <Outlet />
             </div>
         </div>
