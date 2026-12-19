@@ -20,7 +20,7 @@ export default function ArchivedJobCard({ job: j, selected, onSelect, actions, o
             <p className="archived-meta">{[j.company || "—", j.loc || "Location not specified"].join(" · ")}</p>
             <div className="archived-tags">
                 {j.fit != null && <span className="fx-tag plain">{j.fit} / 100 FIT</span>}
-                <span className={"fx-tag plain " + track}>{TRACK_LABEL[track].toUpperCase()}</span>
+                <span className={"fx-tag plain " + (track === "unsure" ? "hybrid" : track)}>{TRACK_LABEL[track].toUpperCase()}</span>
                 {(j.tags || []).map(t => <span className="fx-tag plain" key={t}>{t}</span>)}
             </div>
             {note && (

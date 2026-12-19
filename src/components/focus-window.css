@@ -4,7 +4,7 @@
 .fw {
     max-width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 17px;
     background: var(--surface); border: 1px solid var(--stroke); border-radius: var(--radius);
-    box-shadow: 0 8px 10px rgba(0, 0, 0, .18);
+    box-shadow: 0 8px 10px rgba(0, 0, 0, .18); max-height: calc(100vh - 40px); overflow-y: auto;
 }
 .fw-head { display: flex; align-items: center; gap: 8px; }
 .fw-head h2 { flex: 1; min-width: 0; font-family: var(--font-serif); font-size: 24px; font-weight: 400; line-height: 34px; color: var(--text); }

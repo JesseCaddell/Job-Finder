@@ -120,7 +120,7 @@ export default function Board() {
                         <p className="fx-subtitle">{active.length} job{active.length === 1 ? "" : "s"} across {STAGES.length - prefs.hiddenColumns.length} stage{STAGES.length - prefs.hiddenColumns.length === 1 ? "" : "s"}</p>
                     </div>
                     <button type="button" className="fx-btn lg" onClick={pull} disabled={pulling}>
-                        <Icon name="refresh" /> {pulling ? "Pulling…" : "Pull feed now"}
+                        <Icon name="refresh" spin={pulling} /> {pulling ? "Pulling…" : "Pull feed now"}
                     </button>
                     <button type="button" className="fx-btn lg primary" onClick={() => setWindowName("add")}>
                         <Icon name="plus" /> Add job
@@ -189,7 +189,7 @@ export default function Board() {
                                         )}
                                         {s.list.map(j => (
                                             <PostingCard
-                                                key={j.id} job={j} selected={selectedId === j.id} fields={prefs.cardFields}
+                                                key={j.id} job={j} selected={selectedId === j.id} scoring={actions.scoringId === j.id} fields={prefs.cardFields}
                                                 onOpen={setSelectedId}
                                                 onDragStart={id => setTimeout(() => setDrag({ id, over: null }), 0)}
                                                 onDragEnd={endDrag}

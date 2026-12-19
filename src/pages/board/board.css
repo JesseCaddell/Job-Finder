@@ -103,3 +103,10 @@
 .chat-user p, .chat-ai p { font-size: 12px; line-height: 17px; color: var(--text-2); white-space: pre-wrap; }
 .chat-ai small { font-size: 11px; line-height: 15px; color: var(--text-2); }
 .pc-by { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; line-height: 14px; color: var(--text-2); }
+
+/* ---- details window ---- */
+.detail-section { display: flex; flex-direction: column; gap: 3px; }
+.detail-hist { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 17px; color: var(--text-2); }
+.detail-hist i { flex: none; width: 7px; height: 7px; border-radius: 50%; }
+.detail-hist b { color: var(--text); }
+.chat-thinking { display: flex; align-items: center; gap: 7px; }

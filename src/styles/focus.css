@@ -6,6 +6,11 @@
     -webkit-mask: var(--icon) center / 100% 100% no-repeat; mask: var(--icon) center / 100% 100% no-repeat;
 }
 
+/* A line icon that turns while work is running (feed pull, AI scoring). Green
+   follows the scheme's "offer" color. Reduced-motion users get it still (base.css). */
+.icon.spin { color: var(--offer-text); animation: icon-spin 1.8s linear infinite; }
+@keyframes icon-spin { to { transform: rotate(360deg); } }
+
 /* ---- buttons ---- */
 .fx-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 11px;
@@ -60,6 +65,8 @@
 .fx-tag.dev { background: var(--dev-fill); color: var(--dev-text); }
 .fx-tag.pm { background: var(--pm-fill); color: var(--pm-text); }
 .fx-tag.unsure { background: var(--recessed); color: var(--text-2); }
+.fx-tag.hybrid { background: var(--hybrid-fill); color: var(--hybrid-text); }
+.fx-tag.plain.hybrid { background: var(--hybrid-fill); color: var(--hybrid-text); }
 .fx-tag.fit { background: var(--accent-fill); color: var(--accent-fg); }
 .fx-tag.review { background: var(--review-fill); color: var(--review-text); }
 .fx-tag.plain { background: var(--accent-fill); color: var(--accent-fg); padding: 8px 11px; border-radius: var(--radius); font-size: 12px; line-height: 17px; }

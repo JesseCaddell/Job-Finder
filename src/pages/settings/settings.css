@@ -51,8 +51,11 @@
 .palette-option i { width: 48px; height: 22px; border: 1px solid var(--stroke); border-radius: 5px; }
 .palette-option[aria-pressed="true"] i { border: 2px solid var(--accent-fg); }
 .palette-option span { font-size: 9px; font-weight: 600; line-height: 12px; color: var(--text-2); }
-.palette-current { display: flex; align-items: center; gap: 6px; width: 82px; font-size: 11px; font-weight: 600; color: var(--text); }
-.palette-current i { width: 16px; height: 16px; border: 1px solid var(--stroke); border-radius: 3px; }
+.palette-current { display: flex; align-items: center; gap: 6px; width: 82px; font-size: 11px; font-weight: 600; color: var(--text); cursor: pointer; }
+.palette-current input[type="color"] { width: 22px; height: 22px; padding: 0; border: 1px solid var(--stroke); border-radius: 4px; background: none; cursor: pointer; }
+.palette-current input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+.palette-current input[type="color"]::-webkit-color-swatch { border: none; border-radius: 2px; }
+.palette-current input[type="color"]::-moz-color-swatch { border: none; border-radius: 2px; }
 
 /* ---- content column ---- */
 .settings-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 24px; }

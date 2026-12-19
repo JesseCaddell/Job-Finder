@@ -22,7 +22,7 @@ export default function Inspector({ job: j, actions, lowScoreThreshold, explanat
             </header>
             <hr className="fx-rule" />
             <button
-                type="button" className={"fx-tag " + track + " insp-track"} onClick={() => actions.toggleTrack(j.id)}
+                type="button" className={"fx-tag " + (track === "unsure" ? "hybrid" : track) + " insp-track"} onClick={() => actions.toggleTrack(j.id)}
                 title="Which resume scores this job — click to switch"
             >{TRACK_LABEL[track].toUpperCase()}  /  {stageMeta(j.status).label.toUpperCase()}</button>
             <h3 className="insp-title">{j.title || "Untitled role"}</h3>
@@ -39,7 +39,7 @@ export default function Inspector({ job: j, actions, lowScoreThreshold, explanat
                 <>
                     <p className="insp-note">{explanationForUnscored(j)}</p>
                     <button type="button" className="fx-btn soft insp-wide" onClick={() => actions.scoreOne(j.id)} disabled={scoring}>
-                        <Icon name="ai" /> {scoring ? "Scoring…" : "Score fit"}
+                        <Icon name="ai" spin={scoring} /> {scoring ? "Scoring…" : "Score fit"}
                     </button>
                 </>
             )}

@@ -23,6 +23,8 @@
     --review-fill: #fff0d3;
     --offer-text: #39764b;
     --denied-text: #a44942;
+    --hybrid-text: #a4501d;
+    --hybrid-fill: #ffe6d2;
 
     --density-card-padding: 8px;
     --density-card-gap: 7px;
@@ -68,6 +70,7 @@
     --action: #aab9ff; --on-action: #141d3b; --accent-fg: #b5c4ff; --accent-fill: #293a66;
     --dev-text: #b6d0ff; --dev-fill: #233958; --pm-text: #d9c5ff; --pm-fill: #392c56;
     --review-text: #f9d28a; --review-fill: #44351f; --offer-text: #a3dabd; --denied-text: #f5ada9;
+    --hybrid-text: #ffc79c; --hybrid-fill: #4a2f1f;
     color-scheme: dark;
 }
 

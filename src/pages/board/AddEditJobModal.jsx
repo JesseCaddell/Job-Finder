@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import FocusWindow from "../../components/FocusWindow.jsx";
-import LegacyModal from "../../components/legacy/LegacyModal.jsx";
 import { useToast } from "../../components/Toast.jsx";
 import { useJobs } from "../../context/JobsContext.jsx";
 import { addFeedSource, loadFeedSources } from "../../lib/feedSources.js";
@@ -29,7 +28,7 @@ function guessFromUrl(url, current) {
 }
 
 /* Add a job (the Focus "Add posting" window), or edit one when `job` is given
-   (old look on purpose, see legacy.css). Pasting a link reads the posting and
+   (both use the Focus window). Pasting a link reads the posting and
    fills the fields; the source, tags and description come from it too. */
 export default function AddEditJobModal({ job, onClose }) {
     const { jobs, saveJob, who } = useJobs();
@@ -172,55 +171,52 @@ export default function AddEditJobModal({ job, onClose }) {
     }
 
     return (
-        <LegacyModal title="Edit job" onClose={onClose}>
-            <div className="lg-field">
-                <label>Link to the posting</label>
-                <div className="lg-urlrow">
+        <FocusWindow title="Edit job" subtitle="Changes save to the board and the next score uses them." onClose={onClose} width={520}>
+            <div className="fx-field">
+                <label htmlFor="edit-url">Link to the posting</label>
+                <div className="fx-row">
                     <input
-                        value={f.url} onChange={set("url")} autoFocus={!job}
-                        onPaste={e => { if (!job) runImport(e.clipboardData.getData("text")); }}
-                        onBlur={() => { if (!job) runImport(f.url); }}
+                        id="edit-url" className="fx-input grow" value={f.url} onChange={set("url")} placeholder="https://"
                         onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); runImport(f.url, { force: true }); } }}
-                        placeholder="Paste a URL — we'll read the posting and fill in the form"
                     />
-                    <button type="button" className="lg-btn ghost sm" onClick={() => runImport(f.url, { force: true })} disabled={importing || !f.url.trim()}>
+                    <button type="button" className="fx-btn" onClick={() => runImport(f.url, { force: true })} disabled={importing || !f.url.trim()}>
                         {importing ? "Reading…" : "Fetch details"}
                     </button>
                 </div>
+                {note && <small className={"fx-note" + (note.kind === "err" ? " err" : "")}>{note.text}</small>}
             </div>
-            {note && <p className={"lg-note " + note.kind}>{note.text}</p>}
             {source && (sourceKnown
-                ? <p className="lg-check static">✓ {f.company.trim() || prettify(source.slug)} is already one of your feed sources.</p>
+                ? <p className="fx-note">✓ {f.company.trim() || prettify(source.slug)} is already one of your feed sources.</p>
                 : (
-                    <label className="lg-check">
+                    <label className="fx-check">
                         <input type="checkbox" checked={addSource} onChange={e => setAddSource(e.target.checked)} />
                         <span>Also add <b>{f.company.trim() || prettify(source.slug)}</b> to my feed sources ({ATS_LABEL[source.ats]}), so Pull feed checks their openings</span>
                     </label>
                 ))}
-            <div className="lg-row2">
-                <div className="lg-field"><label>Role title</label><input value={f.title} onChange={set("title")} placeholder="Technical Project Manager" /></div>
-                <div className="lg-field"><label>Company</label><input value={f.company} onChange={set("company")} placeholder="Acme Co." /></div>
+            <div className="fx-row">
+                <div className="fx-field grow"><label htmlFor="edit-title">Role title</label><input id="edit-title" className="fx-input" value={f.title} onChange={set("title")} placeholder="Technical Project Manager" /></div>
+                <div className="fx-field grow"><label htmlFor="edit-company">Company</label><input id="edit-company" className="fx-input" value={f.company} onChange={set("company")} placeholder="Acme Co." /></div>
             </div>
-            <div className="lg-row2">
-                <div className="lg-field"><label>Location</label><input value={f.loc} onChange={set("loc")} placeholder="Seattle, WA / Remote" /></div>
-                <div className="lg-field"><label>Source</label>
-                    <select value={f.src} onChange={set("src")}>
+            <div className="fx-row">
+                <div className="fx-field grow"><label htmlFor="edit-loc">Location</label><input id="edit-loc" className="fx-input" value={f.loc} onChange={set("loc")} placeholder="Seattle, WA / Remote" /></div>
+                <div className="fx-field grow"><label htmlFor="edit-src">Source</label>
+                    <select id="edit-src" className="fx-input fx-select" value={f.src} onChange={set("src")}>
                         {SOURCES.map(s => <option key={s}>{s}</option>)}
                     </select>
                 </div>
             </div>
-            <div className="lg-field">
-                <label>Tags <span style={{ fontWeight: 400, color: "var(--ink-faint)" }}>(comma separated)</span></label>
-                <input value={f.tags} onChange={set("tags")} placeholder="remote, product owner, hybrid, senior" />
+            <div className="fx-field">
+                <label htmlFor="edit-tags">Tags <span className="fx-note">(comma separated)</span></label>
+                <input id="edit-tags" className="fx-input" value={f.tags} onChange={set("tags")} placeholder="remote, product owner, hybrid, senior" />
             </div>
-            <div className="lg-field">
-                <label>Notes / job description <span style={{ fontWeight: 400, color: "var(--ink-faint)" }}>(paste the JD for better AI scoring)</span></label>
-                <textarea value={f.notes} onChange={set("notes")} placeholder="Paste the description, or jot why this caught your eye…" />
+            <div className="fx-field">
+                <label htmlFor="edit-notes">Notes / job description <span className="fx-note">(paste the JD for better AI scoring)</span></label>
+                <textarea id="edit-notes" className="fx-textarea" value={f.notes} onChange={set("notes")} placeholder="Paste the description, or jot why this caught your eye…" />
             </div>
-            <div className="lg-mfoot">
-                <button type="button" className="lg-btn ghost sm" onClick={onClose}>Cancel</button>
-                <button type="button" className="lg-btn sm" onClick={save}>Save to board</button>
+            <div className="fx-row">
+                <button type="button" className="fx-btn" onClick={onClose}>Cancel</button>
+                <button type="button" className="fx-btn primary" onClick={save}>Save changes</button>
             </div>
-        </LegacyModal>
+        </FocusWindow>
     );
 }

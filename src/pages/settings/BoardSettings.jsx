@@ -104,7 +104,7 @@ export default function BoardSettings() {
             </section>
 
             {editing && (
-                <FocusWindow title="Customize your theme" subtitle="Choose a swatch for each of the five colors. Changes preview as you go." onClose={() => setEditing(false)} width={696}>
+                <FocusWindow title="Customize your theme" subtitle="Choose a swatch for each of the five colors, or click the color box to pick any color. Changes preview as you go." onClose={() => setEditing(false)} width={696}>
                     <div className="palette-preview">
                         <div className="palette-sample">
                             <div><strong>Product Manager</strong><span>Willow Education</span></div>
@@ -122,7 +122,10 @@ export default function BoardSettings() {
                                     </button>
                                 ))}
                             </div>
-                            <div className="palette-current"><i style={{ background: prefs.custom[r.key] }} />{prefs.custom[r.key].toUpperCase()}</div>
+                            <label className="palette-current" title="Pick any color">
+                                <input type="color" value={prefs.custom[r.key]} aria-label={`${r.label} color`} onChange={e => setCustomColor(r.key, e.target.value)} />
+                                <span>{prefs.custom[r.key].toUpperCase()}</span>
+                            </label>
                         </div>
                     ))}
                     <hr className="fx-rule" />

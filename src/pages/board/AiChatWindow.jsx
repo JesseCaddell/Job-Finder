@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import Icon from "../../components/Icon.jsx";
 import FocusWindow from "../../components/FocusWindow.jsx";
 import { usePrefs } from "../../context/PreferencesContext.jsx";
 import { aiConfigured, AI_OFF_MSG, askAi, GENERAL_CHAT, loadChat, pruneChats, saveChat } from "../../lib/askAi.js";
@@ -51,7 +52,7 @@ export default function AiChatWindow({ job, onClose }) {
                         {m.source && <small>{m.source}</small>}
                     </div>
                 ))}
-                {busy && <p className="fx-note">Thinking…</p>}
+                {busy && <p className="fx-note chat-thinking"><Icon name="ai" spin /> Thinking…</p>}
                 {error && <p className="fx-note err" role="alert">{error}</p>}
                 <div ref={endRef} />
             </div>

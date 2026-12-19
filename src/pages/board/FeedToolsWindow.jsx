@@ -1,5 +1,6 @@
 import { useState } from "react";
 import FocusWindow from "../../components/FocusWindow.jsx";
+import Icon from "../../components/Icon.jsx";
 import Toggle from "../../components/Toggle.jsx";
 
 /* Feed tools window: AI scoring and cleanup for New postings. Cleanup is
@@ -27,7 +28,7 @@ export default function FeedToolsWindow({ actions, lowScoreThreshold, onClose })
             <section className="fx-card">
                 <h3>AI scoring</h3>
                 <button type="button" className="fx-btn soft fx-self-start" onClick={actions.scoreAllUnscored}>
-                    {actions.scoreAll ? `■ Stop (${actions.scoreAll.i}/${actions.scoreAll.n})` : "Score all new jobs"}
+                    {actions.scoreAll ? <><Icon name="ai" spin /> Stop ({actions.scoreAll.i}/{actions.scoreAll.n})</> : "Score all new jobs"}
                 </button>
                 <button type="button" className="fx-btn fx-self-start" onClick={actions.clearNewScores}>Clear scores on New</button>
                 <button type="button" className="fx-link" onClick={actions.restoreScores}>Restore scores from history</button>
